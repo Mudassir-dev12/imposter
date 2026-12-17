@@ -45,6 +45,7 @@ class GameSettingsModel {
   final int votingTimerSeconds;
   final int roleRevealTimerSeconds;
   final bool spokenClues;
+  final bool trollMode;
 
   const GameSettingsModel({
     this.clueRounds = 2,
@@ -56,6 +57,7 @@ class GameSettingsModel {
     this.votingTimerSeconds = 60,
     this.roleRevealTimerSeconds = 45,
     this.spokenClues = false,
+    this.trollMode = false,
   });
 
   factory GameSettingsModel.fromJson(Map<String, dynamic> json) {
@@ -71,6 +73,7 @@ class GameSettingsModel {
       roleRevealTimerSeconds:
           (json['role_reveal_timer_seconds'] as num?)?.toInt() ?? 45,
       spokenClues: json['spoken_clues'] as bool? ?? false,
+      trollMode: json['troll_mode'] as bool? ?? false,
     );
   }
 
@@ -84,6 +87,7 @@ class GameSettingsModel {
     'voting_timer_seconds': votingTimerSeconds,
     'role_reveal_timer_seconds': roleRevealTimerSeconds,
     'spoken_clues': spokenClues,
+    'troll_mode': trollMode,
   };
 
   GameSettingsModel copyWith({
@@ -96,6 +100,7 @@ class GameSettingsModel {
     int? votingTimerSeconds,
     int? roleRevealTimerSeconds,
     bool? spokenClues,
+    bool? trollMode,
   }) {
     return GameSettingsModel(
       clueRounds: clueRounds ?? this.clueRounds,
@@ -109,6 +114,7 @@ class GameSettingsModel {
       roleRevealTimerSeconds:
           roleRevealTimerSeconds ?? this.roleRevealTimerSeconds,
       spokenClues: spokenClues ?? this.spokenClues,
+      trollMode: trollMode ?? this.trollMode,
     );
   }
 }
@@ -172,6 +178,7 @@ class RoundResultModel {
   final Map<String, int> scores;
   final String? impostorGuess;
   final bool? guessCorrect;
+  final bool isTrollRound;
 
   const RoundResultModel({
     this.ejectedId,
@@ -186,6 +193,7 @@ class RoundResultModel {
     required this.scores,
     this.impostorGuess,
     this.guessCorrect,
+    this.isTrollRound = false,
   });
 
   factory RoundResultModel.fromJson(Map<String, dynamic> json) {
@@ -219,6 +227,7 @@ class RoundResultModel {
       scores: scoresMap,
       impostorGuess: json['impostor_guess'] as String?,
       guessCorrect: json['guess_correct'] as bool?,
+      isTrollRound: json['is_troll_round'] as bool? ?? false,
     );
   }
 
@@ -235,6 +244,7 @@ class RoundResultModel {
     'scores': scores,
     'impostor_guess': impostorGuess,
     'guess_correct': guessCorrect,
+    'is_troll_round': isTrollRound,
   };
 }
 

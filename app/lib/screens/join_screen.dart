@@ -8,6 +8,7 @@ import '../core/constants.dart';
 import '../core/theme.dart';
 import '../models/protocol_models.dart';
 import '../models/qr_payload.dart';
+import '../services/network_ip_helper.dart';
 import '../state/game_providers.dart';
 import 'qr_scanner_screen.dart';
 
@@ -39,7 +40,6 @@ class _JoinScreenState extends ConsumerState<JoinScreen> {
     _serverAddressController = TextEditingController(text: widget.serverAddress);
     _nameController = TextEditingController(text: widget.playerName);
 
-    // Listen to error stream to display clean server errors
     final client = ref.read(gameClientProvider);
     _errorSub = client.errorStream.listen((err) {
       if (mounted) {
@@ -69,15 +69,17 @@ class _JoinScreenState extends ConsumerState<JoinScreen> {
         _errorMessage = null;
       });
 
-      // Save server address
       final prefs = await SharedPreferences.getInstance();
       await prefs.setString(AppConstants.prefServerAddress, payload.address);
 
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            backgroundColor: AppTheme.primary,
-            content: Text('Scanned Room ${payload.code} at ${payload.address}'),
+            backgroundColor: AppTheme.goldenYellow,
+            content: Text(
+              'Scanned Room ${payload.code} at ${payload.address}',
+              style: const TextStyle(color: AppTheme.charcoalNavy, fontWeight: FontWeight.bold),
+            ),
             duration: const Duration(seconds: 2),
           ),
         );
@@ -117,17 +119,67 @@ class _JoinScreenState extends ConsumerState<JoinScreen> {
       await prefs.setString(AppConstants.prefServerAddress, address);
 
       final client = ref.read(gameClientProvider);
-      await client.connect(address);
-      await client.joinRoom(code, name);
-      if (mounted) {
-        Navigator.of(context).popUntil((route) => route.isFirst);
+
+      // 1. Connect to WebSocket server
+      try {
+        await client.connect(address);
+      } catch (connErr) {
+        if (!mounted) return;
+
+        String diagnosticMsg = 'Could not reach server at $address.';
+        try {
+          String hostIp = address;
+          if (address.contains(':')) {
+            hostIp = address.split(':')[0].trim();
+          }
+
+          final myIp = await NetworkIpHelper.resolveHostIp();
+          if (myIp != null && NetworkIpHelper.isPrivateIPv4(myIp)) {
+            if (!NetworkIpHelper.areSameSubnet(myIp, hostIp)) {
+              diagnosticMsg =
+                  'Subnet Mismatch Detected!\n'
+                  '• Your phone: $myIp\n'
+                  '• Host phone: $hostIp\n\n'
+                  'Both phones are on different subnets. Make sure both are connected to the exact same Wi-Fi frequency (2.4GHz vs 5GHz) or router extender, OR turn on Mobile Hotspot on the host phone.';
+            } else {
+              diagnosticMsg =
+                  'Wi-Fi Router Blocking Connection (AP Isolation):\n'
+                  'Both phones are on subnet ${myIp.split('.').take(3).join('.')}.x, but your Wi-Fi router has AP Isolation enabled and is blocking local connections.\n\n'
+                  '💡 Quick Fix: Turn on Mobile Hotspot on the host phone and connect to it. Hotspot bypasses router restrictions and works 100%!';
+            }
+          } else {
+            diagnosticMsg =
+                'Could not reach server at $address.\n\n'
+                'Ensure host phone is in the game room and both devices share Wi-Fi or Mobile Hotspot.';
+          }
+        } catch (_) {}
+
+        setState(() {
+          _isLoading = false;
+          _errorMessage = diagnosticMsg;
+        });
+        return;
+      }
+
+      // 2. Join the room
+      try {
+        await client.joinRoom(code, name);
+        if (mounted) {
+          Navigator.of(context).popUntil((route) => route.isFirst);
+        }
+      } catch (joinErr) {
+        if (mounted) {
+          setState(() {
+            _isLoading = false;
+            _errorMessage = 'Connected to server, but could not join room: $joinErr';
+          });
+        }
       }
     } catch (e) {
       if (mounted) {
         setState(() {
           _isLoading = false;
-          _errorMessage =
-              'Could not reach server at $address. Ensure host phone is running and both devices share Wi-Fi or Hotspot.';
+          _errorMessage = 'Unexpected error: $e';
         });
       }
     }
@@ -145,134 +197,162 @@ class _JoinScreenState extends ConsumerState<JoinScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: AppTheme.creamBackground,
       appBar: AppBar(
-        title: const Text('Join Room'),
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back_rounded, color: AppTheme.charcoalNavy),
+          onPressed: () => Navigator.of(context).pop(),
+        ),
+        title: const Text(
+          'Join Room',
+          style: TextStyle(
+            fontSize: 24,
+            fontWeight: FontWeight.w900,
+            color: AppTheme.charcoalNavy,
+            letterSpacing: -0.3,
+          ),
+        ),
         backgroundColor: Colors.transparent,
         elevation: 0,
+        bottom: const PreferredSize(
+          preferredSize: Size.fromHeight(1),
+          child: Divider(color: AppTheme.charcoalNavy, thickness: 1, height: 1),
+        ),
       ),
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               // Scan QR Code Button
               ElevatedButton.icon(
                 onPressed: _isLoading ? null : _openQrScanner,
-                icon: const Icon(Icons.qr_code_scanner_rounded, size: 24),
+                icon: const Icon(Icons.qr_code_scanner_rounded, size: 24, color: AppTheme.charcoalNavy),
                 label: const Text(
                   'Scan QR Code',
-                  style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold),
+                  style: TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.w900,
+                    color: AppTheme.charcoalNavy,
+                  ),
                 ),
                 style: ElevatedButton.styleFrom(
+                  backgroundColor: AppTheme.goldenYellow,
+                  foregroundColor: AppTheme.charcoalNavy,
                   padding: const EdgeInsets.symmetric(vertical: 16),
-                  backgroundColor: AppTheme.primary,
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                 ),
               ),
-              const SizedBox(height: 20),
+              const SizedBox(height: 24),
 
               // OR divider
               const Row(
                 children: [
-                  Expanded(child: Divider(color: AppTheme.border)),
+                  Expanded(child: Divider(color: AppTheme.softBorder, thickness: 1)),
                   Padding(
                     padding: EdgeInsets.symmetric(horizontal: 16),
                     child: Text(
                       'OR ENTER MANUALLY',
                       style: TextStyle(
                         fontSize: 12,
-                        fontWeight: FontWeight.bold,
+                        fontWeight: FontWeight.w800,
                         letterSpacing: 1.2,
-                        color: AppTheme.textSecondary,
+                        color: AppTheme.mutedGrey,
                       ),
                     ),
                   ),
-                  Expanded(child: Divider(color: AppTheme.border)),
+                  Expanded(child: Divider(color: AppTheme.softBorder, thickness: 1)),
                 ],
               ),
-              const SizedBox(height: 20),
+              const SizedBox(height: 24),
 
               // Manual Input Card
-              Card(
-                child: Padding(
-                  padding: const EdgeInsets.all(20),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Text(
-                        'HOST ADDRESS (IP:PORT)',
-                        style: TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.bold,
-                          letterSpacing: 1.2,
-                          color: AppTheme.textSecondary,
+              Container(
+                padding: const EdgeInsets.all(20),
+                decoration: BoxDecoration(
+                  color: AppTheme.cardWhite,
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(color: AppTheme.goldenBorder, width: 1.5),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text(
+                      'HOST ADDRESS (IP:PORT)',
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w900,
+                        letterSpacing: 1.2,
+                        color: AppTheme.charcoalNavy,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    TextField(
+                      controller: _serverAddressController,
+                      style: const TextStyle(color: AppTheme.charcoalNavy, fontWeight: FontWeight.w600),
+                      decoration: const InputDecoration(
+                        hintText: 'e.g. 192.168.43.1:8765',
+                        prefixIcon: Icon(
+                          Icons.dns_rounded,
+                          color: AppTheme.charcoalNavy,
                         ),
                       ),
-                      const SizedBox(height: 8),
-                      TextField(
-                        controller: _serverAddressController,
-                        decoration: const InputDecoration(
-                          hintText: 'e.g. 192.168.43.1:8765',
-                          prefixIcon: Icon(
-                            Icons.dns_rounded,
-                            color: AppTheme.accent,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 20),
+                    ),
+                    const SizedBox(height: 20),
 
-                      const Text(
-                        'ROOM CODE',
-                        style: TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.bold,
-                          letterSpacing: 1.2,
-                          color: AppTheme.textSecondary,
-                        ),
+                    const Text(
+                      'ROOM CODE',
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w900,
+                        letterSpacing: 1.2,
+                        color: AppTheme.charcoalNavy,
                       ),
-                      const SizedBox(height: 8),
-                      TextField(
-                        controller: _codeController,
-                        maxLength: 4,
-                        textCapitalization: TextCapitalization.characters,
-                        textAlign: TextAlign.center,
-                        style: const TextStyle(
-                          fontSize: 32,
-                          fontWeight: FontWeight.bold,
-                          letterSpacing: 8,
-                          color: AppTheme.primaryLight,
-                        ),
-                        decoration: const InputDecoration(
-                          hintText: 'ABCD',
-                          counterText: '',
-                        ),
+                    ),
+                    const SizedBox(height: 8),
+                    TextField(
+                      controller: _codeController,
+                      maxLength: 4,
+                      textCapitalization: TextCapitalization.characters,
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(
+                        fontSize: 32,
+                        fontWeight: FontWeight.w900,
+                        letterSpacing: 8,
+                        color: AppTheme.charcoalNavy,
                       ),
-                      const SizedBox(height: 20),
+                      decoration: const InputDecoration(
+                        hintText: 'ABCD',
+                        counterText: '',
+                      ),
+                    ),
+                    const SizedBox(height: 20),
 
-                      const Text(
-                        'YOUR NAME',
-                        style: TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.bold,
-                          letterSpacing: 1.2,
-                          color: AppTheme.textSecondary,
+                    const Text(
+                      'YOUR NAME',
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w900,
+                        letterSpacing: 1.2,
+                        color: AppTheme.charcoalNavy,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    TextField(
+                      controller: _nameController,
+                      maxLength: 16,
+                      style: const TextStyle(color: AppTheme.charcoalNavy, fontWeight: FontWeight.w600),
+                      decoration: const InputDecoration(
+                        hintText: 'Enter name',
+                        counterText: '',
+                        prefixIcon: Icon(
+                          Icons.person_outline,
+                          color: AppTheme.charcoalNavy,
                         ),
                       ),
-                      const SizedBox(height: 8),
-                      TextField(
-                        controller: _nameController,
-                        maxLength: 16,
-                        decoration: const InputDecoration(
-                          hintText: 'Enter name',
-                          counterText: '',
-                          prefixIcon: Icon(
-                            Icons.person_outline,
-                            color: AppTheme.primaryLight,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
               ),
 
@@ -281,10 +361,11 @@ class _JoinScreenState extends ConsumerState<JoinScreen> {
                 Container(
                   padding: const EdgeInsets.all(14),
                   decoration: BoxDecoration(
-                    color: AppTheme.impostorColor.withAlpha(30),
+                    color: AppTheme.impostorBackground,
                     borderRadius: BorderRadius.circular(12),
                     border: Border.all(
-                      color: AppTheme.impostorColor.withAlpha(100),
+                      color: AppTheme.impostorColor,
+                      width: 1.5,
                     ),
                   ),
                   child: Row(
@@ -301,7 +382,7 @@ class _JoinScreenState extends ConsumerState<JoinScreen> {
                           style: const TextStyle(
                             color: AppTheme.impostorColor,
                             fontSize: 13,
-                            fontWeight: FontWeight.w600,
+                            fontWeight: FontWeight.w700,
                           ),
                         ),
                       ),
@@ -323,15 +404,18 @@ class _JoinScreenState extends ConsumerState<JoinScreen> {
                         width: 24,
                         child: CircularProgressIndicator(
                           strokeWidth: 2.5,
-                          color: Colors.white,
+                          valueColor: AlwaysStoppedAnimation<Color>(AppTheme.charcoalNavy),
                         ),
                       )
                     : const Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          Icon(Icons.login_rounded, size: 20),
+                          Icon(Icons.login_rounded, size: 20, color: AppTheme.charcoalNavy),
                           SizedBox(width: 8),
-                          Text('Join Game with Manual Code', style: TextStyle(fontSize: 16)),
+                          Text(
+                            'Join Game with Manual Code',
+                            style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900, color: AppTheme.charcoalNavy),
+                          ),
                         ],
                       ),
               ),

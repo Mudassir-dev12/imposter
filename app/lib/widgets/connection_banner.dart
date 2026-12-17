@@ -10,6 +10,12 @@ class ConnectionBanner extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    // Only show connection banner when active in a room session
+    final roomState = ref.watch(roomStateProvider).value;
+    if (roomState == null) {
+      return const SizedBox.shrink();
+    }
+
     final statusAsync = ref.watch(connectionStatusProvider);
     final status = statusAsync.value ?? ConnectionStatus.disconnected;
 
@@ -24,8 +30,8 @@ class ConnectionBanner extends ConsumerWidget {
       width: double.infinity,
       padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 16),
       color: isReconnecting
-          ? AppTheme.accent.withAlpha(220)
-          : AppTheme.impostorColor.withAlpha(220),
+          ? AppTheme.goldenYellow
+          : AppTheme.impostorColor,
       child: SafeArea(
         bottom: false,
         child: Row(
@@ -37,14 +43,14 @@ class ConnectionBanner extends ConsumerWidget {
                 height: 14,
                 child: CircularProgressIndicator(
                   strokeWidth: 2,
-                  valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                  valueColor: AlwaysStoppedAnimation<Color>(AppTheme.charcoalNavy),
                 ),
               ),
               const SizedBox(width: 8),
               const Text(
                 'Reconnecting to server...',
                 style: TextStyle(
-                  color: Colors.white,
+                  color: AppTheme.charcoalNavy,
                   fontWeight: FontWeight.bold,
                   fontSize: 13,
                 ),

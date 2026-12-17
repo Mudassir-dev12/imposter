@@ -125,8 +125,8 @@ def build_player_view(engine: Any, player_id: str) -> Dict[str, Any]:
     impostor_ids: Optional[List[str]] = None
     if revealed_end:
         impostor_ids = list(engine.impostor_ids)
-    elif is_impostor and len(engine.impostor_ids) > 1:
-        # Impostors know their fellow impostor(s)
+    elif is_impostor and len(engine.impostor_ids) > 1 and not getattr(engine, "is_troll_round", False):
+        # Impostors know their fellow impostor(s) only in standard multi-impostor games
         impostor_ids = list(engine.impostor_ids)
 
     # Vote progress vs full votes

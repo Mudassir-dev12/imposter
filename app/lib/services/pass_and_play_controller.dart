@@ -291,11 +291,39 @@ class PassAndPlayController extends ChangeNotifier {
 
   /// Starts a new round with the same players and cumulative scores.
   Future<void> playAgain() async {
-    if (_clients.isNotEmpty) {
-      await _clients[0].playAgain();
+    if (_clients.isEmpty) return;
+    final host = _clients[0];
+
+    _activePrivatePlayerIndex = 0;
+    _isPrivateContentRevealed = false;
+    notifyListeners();
+
+    try {
+      await host.playAgain();
+
+      // Wait until host client state has transitioned to LOBBY
+      if (host.state?.phase != 'LOBBY') {
+        final completer = Completer<void>();
+        late StreamSubscription sub;
+        sub = host.stateStream.listen((st) {
+          if (st.phase == 'LOBBY' && !completer.isCompleted) {
+            completer.complete();
+          }
+        });
+        await completer.future.timeout(
+          const Duration(seconds: 2),
+          onTimeout: () {},
+        );
+        await sub.cancel();
+      }
+
+      await Future.delayed(const Duration(milliseconds: 100));
+      await host.startGame();
       _activePrivatePlayerIndex = 0;
       _isPrivateContentRevealed = false;
       notifyListeners();
+    } catch (e) {
+      debugPrint('PassAndPlay playAgain error: $e');
     }
   }
 

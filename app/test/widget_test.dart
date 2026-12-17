@@ -17,10 +17,11 @@ void main() {
 
       await tester.pumpAndSettle();
 
-      expect(find.text('IMPOSTOR'), findsOneWidget);
-      expect(find.text('A Social Word Deduction Game'), findsOneWidget);
+      expect(find.text('Guess the\nimposter'), findsOneWidget);
+      expect(find.text('One word. One imposter. Trust no one.'), findsOneWidget);
       expect(find.text('Play on Wi-Fi'), findsOneWidget);
-      expect(find.text('Pass & Play (1 Phone)'), findsOneWidget);
+      expect(find.text('Pass & Play'), findsOneWidget);
+      expect(find.text('How to Play'), findsOneWidget);
     },
   );
 

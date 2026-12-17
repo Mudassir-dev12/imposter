@@ -1,0 +1,1703 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Impostor — Offline Social Deduction Party Game for Android</title>
+  <meta name="description" content="Download Impostor for Android. The offline social deduction party game. Play over local Wi-Fi, personal hotspot, or pass a single phone around. No internet required.">
+  <link rel="icon" type="image/png" href="logo.png">
+
+  <!-- Clean, professional typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+
+  <style>
+    /* Design Tokens */
+    :root {
+      --bg-page: #FCF7EB;
+      --bg-surface: #FFFFFF;
+      --bg-surface-elevated: #FFFFFF;
+      --bg-subtle: #F5EEDB;
+      --charcoal-900: #101923;
+      --charcoal-800: #1A2634;
+      --charcoal-700: #2C3C4E;
+      --charcoal-500: #5A6D82;
+      --charcoal-400: #7F92A6;
+      --border-light: rgba(16, 25, 35, 0.08);
+      --border-medium: rgba(16, 25, 35, 0.16);
+      --border-strong: rgba(16, 25, 35, 0.9);
+      --accent-yellow: #F5B842;
+      --accent-yellow-dark: #DF9F27;
+      --accent-yellow-light: #FFF4DC;
+      --accent-red: #D9483B;
+      --accent-red-light: #FDEEED;
+      --accent-green: #248A5E;
+      --accent-green-light: #E8F5EF;
+      --shadow-sm: 0 2px 8px rgba(16, 25, 35, 0.04);
+      --shadow-md: 0 10px 24px rgba(16, 25, 35, 0.06);
+      --shadow-lg: 0 20px 48px rgba(16, 25, 35, 0.1);
+      --shadow-phone: 0 24px 60px rgba(16, 25, 35, 0.18), 0 4px 16px rgba(16, 25, 35, 0.08);
+      --font-display: 'Space Grotesk', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-body: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      --container-max: 1160px;
+      --radius-sm: 8px;
+      --radius-md: 14px;
+      --radius-lg: 20px;
+      --radius-xl: 32px;
+    }
+
+    /* Reset & Standards */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      background-color: var(--bg-page);
+      color: var(--charcoal-900);
+      font-family: var(--font-body);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      overflow-x: hidden;
+      padding-bottom: 70px;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    img {
+      max-width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    button {
+      font-family: inherit;
+      border: none;
+      background: none;
+      cursor: pointer;
+    }
+
+    .container {
+      width: 100%;
+      max-width: var(--container-max);
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    /* Header & Navigation */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 90;
+      background: rgba(252, 247, 235, 0.94);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-light);
+    }
+
+    .nav-wrapper {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 70px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border-medium);
+      object-fit: cover;
+      background: var(--charcoal-900);
+    }
+
+    .brand-title {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 19px;
+      letter-spacing: -0.01em;
+      color: var(--charcoal-900);
+    }
+
+    .nav-menu {
+      display: flex;
+      align-items: center;
+      gap: 28px;
+      list-style: none;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .nav-menu a {
+      color: var(--charcoal-500);
+      transition: color 0.15s ease;
+    }
+
+    .nav-menu a:hover {
+      color: var(--charcoal-900);
+    }
+
+    .btn-nav {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--charcoal-900);
+      color: #FFFFFF;
+      padding: 9px 18px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-weight: 700;
+      transition: all 0.15s ease;
+    }
+
+    .btn-nav:hover {
+      background: var(--charcoal-800);
+      transform: translateY(-1px);
+    }
+
+    .btn-nav svg {
+      width: 16px;
+      height: 16px;
+      fill: currentColor;
+    }
+
+    /* Hero Section */
+    .hero {
+      padding: 56px 0 72px;
+    }
+
+    .hero-layout {
+      display: grid;
+      grid-template-columns: 1fr 400px;
+      gap: 48px;
+      align-items: center;
+    }
+
+    .pill-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-medium);
+      padding: 5px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--charcoal-700);
+      margin-bottom: 20px;
+    }
+
+    .pill-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent-green);
+    }
+
+    .hero-headline {
+      font-family: var(--font-display);
+      font-size: clamp(34px, 5.2vw, 56px);
+      line-height: 1.08;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      color: var(--charcoal-900);
+      margin-bottom: 20px;
+    }
+
+    .hero-headline .highlight-impostor {
+      color: var(--accent-red);
+    }
+
+    .hero-description {
+      font-size: 18px;
+      line-height: 1.6;
+      color: var(--charcoal-500);
+      max-width: 540px;
+      margin-bottom: 32px;
+    }
+
+    .hero-cta-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 32px;
+    }
+
+    .btn-download-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      background: var(--accent-yellow);
+      color: var(--charcoal-900);
+      font-weight: 800;
+      font-size: 16px;
+      padding: 15px 28px;
+      border-radius: var(--radius-md);
+      border: 1.5px solid var(--border-strong);
+      box-shadow: 3px 3px 0 var(--charcoal-900);
+      transition: all 0.15s ease;
+    }
+
+    .btn-download-primary:hover {
+      background: var(--accent-yellow-dark);
+      transform: translate(-1px, -1px);
+      box-shadow: 4px 4px 0 var(--charcoal-900);
+    }
+
+    .btn-download-primary:active {
+      transform: translate(2px, 2px);
+      box-shadow: 1px 1px 0 var(--charcoal-900);
+    }
+
+    .btn-download-primary svg {
+      width: 22px;
+      height: 22px;
+      fill: currentColor;
+      flex-shrink: 0;
+    }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg-surface);
+      color: var(--charcoal-800);
+      font-weight: 700;
+      font-size: 15px;
+      padding: 14px 22px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-medium);
+      transition: all 0.15s ease;
+    }
+
+    .btn-secondary:hover {
+      background: #FFFFFF;
+      border-color: var(--charcoal-900);
+      transform: translateY(-1px);
+    }
+
+    .hero-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 20px;
+      font-size: 13px;
+      color: var(--charcoal-500);
+      font-weight: 600;
+    }
+
+    .hero-meta-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .hero-meta-item svg {
+      width: 15px;
+      height: 15px;
+      fill: currentColor;
+    }
+
+    /* Device Mockup Shell */
+    .mockup-container {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      width: 100%;
+    }
+
+    .mockup-phone {
+      width: 100%;
+      max-width: 320px;
+      aspect-ratio: 9 / 19;
+      background: #151C24;
+      border-radius: 42px;
+      padding: 10px;
+      border: 3.5px solid #2B3746;
+      box-shadow: var(--shadow-phone);
+      position: relative;
+      user-select: none;
+    }
+
+    .mockup-screen {
+      width: 100%;
+      height: 100%;
+      background: #000000;
+      border-radius: 32px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .mockup-camera {
+      position: absolute;
+      top: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 74px;
+      height: 18px;
+      background: #151C24;
+      border-radius: 12px;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .mockup-lens {
+      width: 8px;
+      height: 8px;
+      background: #090E14;
+      border-radius: 50%;
+    }
+
+    .mockup-screen-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: opacity 0.2s ease;
+    }
+
+    /* Section Headers */
+    .section {
+      padding: 64px 0;
+    }
+
+    .section-heading-wrap {
+      max-width: 640px;
+      margin: 0 auto 40px;
+      text-align: center;
+    }
+
+    .section-kicker {
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--charcoal-500);
+      margin-bottom: 8px;
+    }
+
+    .section-title {
+      font-family: var(--font-display);
+      font-size: clamp(26px, 3.8vw, 38px);
+      line-height: 1.18;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--charcoal-900);
+      margin-bottom: 12px;
+    }
+
+    .section-subtitle {
+      font-size: 16px;
+      line-height: 1.6;
+      color: var(--charcoal-500);
+    }
+
+    /* Interactive Showcase Component */
+    .showcase-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-medium);
+      border-radius: var(--radius-xl);
+      padding: 36px;
+      box-shadow: var(--shadow-sm);
+      display: grid;
+      grid-template-columns: 320px 1fr;
+      gap: 48px;
+      align-items: center;
+      margin-bottom: 24px;
+    }
+
+    .showcase-content {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .showcase-tag {
+      display: inline-flex;
+      align-items: center;
+      align-self: flex-start;
+      padding: 4px 10px;
+      background: var(--bg-subtle);
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--charcoal-700);
+      margin-bottom: 12px;
+    }
+
+    .showcase-title {
+      font-family: var(--font-display);
+      font-size: 28px;
+      line-height: 1.22;
+      font-weight: 700;
+      color: var(--charcoal-900);
+      margin-bottom: 14px;
+    }
+
+    .showcase-desc {
+      font-size: 15px;
+      line-height: 1.65;
+      color: var(--charcoal-500);
+      margin-bottom: 24px;
+    }
+
+    .spec-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 28px;
+    }
+
+    .spec-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--charcoal-800);
+    }
+
+    .spec-bullet {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--accent-green-light);
+      color: var(--accent-green);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .spec-bullet svg {
+      width: 11px;
+      height: 11px;
+      fill: currentColor;
+    }
+
+    .showcase-nav {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .btn-circle-nav {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-medium);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--charcoal-800);
+      transition: all 0.15s ease;
+    }
+
+    .btn-circle-nav:hover {
+      background: var(--charcoal-900);
+      color: #FFFFFF;
+      border-color: var(--charcoal-900);
+    }
+
+    .btn-circle-nav svg {
+      width: 18px;
+      height: 18px;
+      fill: currentColor;
+    }
+
+    .showcase-pagination {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--charcoal-500);
+      margin-left: 8px;
+    }
+
+    /* Thumbnail Selector Track */
+    .thumb-track {
+      display: flex;
+      gap: 12px;
+      overflow-x: auto;
+      padding: 6px 2px 18px;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: thin;
+      scrollbar-color: var(--border-medium) transparent;
+    }
+
+    .thumb-track::-webkit-scrollbar {
+      height: 5px;
+    }
+
+    .thumb-track::-webkit-scrollbar-thumb {
+      background: var(--border-medium);
+      border-radius: 4px;
+    }
+
+    .thumb-card {
+      flex: 0 0 100px;
+      background: var(--bg-surface);
+      border: 1.5px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 6px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .thumb-card:hover {
+      border-color: var(--charcoal-700);
+      transform: translateY(-2px);
+    }
+
+    .thumb-card.active {
+      border-color: var(--charcoal-900);
+      background: var(--accent-yellow-light);
+      box-shadow: 0 4px 10px rgba(16, 25, 35, 0.08);
+    }
+
+    .thumb-screen-preview {
+      width: 100%;
+      aspect-ratio: 9/16;
+      border-radius: 8px;
+      overflow: hidden;
+      background: #111;
+      margin-bottom: 6px;
+    }
+
+    .thumb-screen-preview img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .thumb-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--charcoal-800);
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      width: 100%;
+    }
+
+    /* Modes Section */
+    .modes-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+    }
+
+    .mode-box {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-medium);
+      border-radius: var(--radius-lg);
+      padding: 32px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .mode-icon-wrapper {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 20px;
+    }
+
+    .mode-icon-wrapper.yellow {
+      background: var(--accent-yellow-light);
+      color: var(--accent-yellow-dark);
+    }
+
+    .mode-icon-wrapper.red {
+      background: var(--accent-red-light);
+      color: var(--accent-red);
+    }
+
+    .mode-icon-wrapper svg {
+      width: 24px;
+      height: 24px;
+      fill: currentColor;
+    }
+
+    .mode-box-title {
+      font-family: var(--font-display);
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--charcoal-900);
+      margin-bottom: 10px;
+    }
+
+    .mode-box-desc {
+      font-size: 15px;
+      line-height: 1.6;
+      color: var(--charcoal-500);
+      margin-bottom: 20px;
+      flex-grow: 1;
+    }
+
+    .mode-checklist {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--charcoal-800);
+    }
+
+    .mode-checklist li {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .mode-checklist li svg {
+      width: 14px;
+      height: 14px;
+      fill: var(--accent-green);
+      flex-shrink: 0;
+    }
+
+    /* Features Grid */
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+
+    .feature-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 26px;
+      transition: all 0.15s ease;
+    }
+
+    .feature-card:hover {
+      border-color: var(--border-medium);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .feature-icon-badge {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: var(--bg-subtle);
+      color: var(--charcoal-800);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 16px;
+    }
+
+    .feature-icon-badge svg {
+      width: 20px;
+      height: 20px;
+      fill: currentColor;
+    }
+
+    .feature-card h4 {
+      font-family: var(--font-display);
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--charcoal-900);
+      margin-bottom: 8px;
+    }
+
+    .feature-card p {
+      font-size: 14px;
+      line-height: 1.6;
+      color: var(--charcoal-500);
+    }
+
+    /* How to Play Timeline */
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 18px;
+    }
+
+    .step-box {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-medium);
+      border-radius: var(--radius-md);
+      padding: 24px;
+      position: relative;
+    }
+
+    .step-index {
+      font-family: var(--font-display);
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--charcoal-400);
+      margin-bottom: 12px;
+    }
+
+    .step-box h4 {
+      font-family: var(--font-display);
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--charcoal-900);
+      margin-bottom: 8px;
+    }
+
+    .step-box p {
+      font-size: 13.5px;
+      line-height: 1.55;
+      color: var(--charcoal-500);
+    }
+
+    /* Download Banner */
+    .download-section {
+      margin: 40px 0 60px;
+    }
+
+    .download-panel {
+      background: var(--charcoal-900);
+      color: #FFFFFF;
+      border-radius: var(--radius-xl);
+      padding: 48px;
+      display: grid;
+      grid-template-columns: 1fr 340px;
+      gap: 40px;
+      align-items: center;
+    }
+
+    .download-panel h2 {
+      font-family: var(--font-display);
+      font-size: clamp(26px, 3.4vw, 36px);
+      line-height: 1.2;
+      font-weight: 700;
+      color: #FFFFFF;
+      margin-bottom: 14px;
+    }
+
+    .download-panel p {
+      font-size: 15px;
+      line-height: 1.6;
+      color: #9EAFBF;
+      max-width: 520px;
+      margin-bottom: 28px;
+    }
+
+    .install-card {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: var(--radius-md);
+      padding: 22px;
+    }
+
+    .install-card-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: #FFFFFF;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .install-card-title svg {
+      width: 16px;
+      height: 16px;
+      fill: var(--accent-yellow);
+    }
+
+    .install-step-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      font-size: 13px;
+      color: #CBD8E6;
+    }
+
+    .install-step-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .install-step-list .num {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--accent-yellow);
+      color: var(--charcoal-900);
+      font-size: 11px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    /* FAQ Accordion */
+    .faq-container {
+      max-width: 760px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .faq-item {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-medium);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+    }
+
+    .faq-btn {
+      width: 100%;
+      padding: 18px 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      text-align: left;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--charcoal-900);
+    }
+
+    .faq-btn svg {
+      width: 18px;
+      height: 18px;
+      fill: var(--charcoal-400);
+      transition: transform 0.2s ease;
+      flex-shrink: 0;
+      margin-left: 12px;
+    }
+
+    .faq-body {
+      padding: 0 22px 18px;
+      font-size: 14px;
+      line-height: 1.6;
+      color: var(--charcoal-500);
+      display: none;
+    }
+
+    .faq-item.open .faq-body {
+      display: block;
+    }
+
+    .faq-item.open .faq-btn svg {
+      transform: rotate(180deg);
+      fill: var(--charcoal-900);
+    }
+
+    /* Footer */
+    .site-footer {
+      border-top: 1px solid var(--border-light);
+      background: var(--bg-surface);
+      padding: 40px 0;
+      font-size: 13px;
+      color: var(--charcoal-500);
+    }
+
+    .footer-content {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    /* Mobile Sticky Download Bottom Bar */
+    .mobile-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 80;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border-medium);
+      padding: 10px 16px;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 -4px 16px rgba(16, 25, 35, 0.08);
+    }
+
+    .mobile-bar-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .mobile-bar-info img {
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+    }
+
+    .mobile-bar-text {
+      line-height: 1.25;
+    }
+
+    .mobile-bar-text .title {
+      font-weight: 700;
+      font-size: 14px;
+      color: var(--charcoal-900);
+    }
+
+    .mobile-bar-text .sub {
+      font-size: 11px;
+      color: var(--charcoal-500);
+    }
+
+    .btn-mobile-download {
+      background: var(--accent-yellow);
+      color: var(--charcoal-900);
+      font-size: 13px;
+      font-weight: 800;
+      padding: 9px 16px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--charcoal-900);
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 960px) {
+      .hero-layout {
+        grid-template-columns: 1fr;
+        text-align: center;
+        gap: 36px;
+      }
+      .hero-description {
+        margin-left: auto;
+        margin-right: auto;
+      }
+      .hero-cta-group {
+        justify-content: center;
+      }
+      .hero-meta {
+        justify-content: center;
+      }
+      .mockup-container {
+        margin: 0 auto;
+      }
+      .showcase-card {
+        grid-template-columns: 1fr;
+        padding: 24px;
+        gap: 32px;
+      }
+      .showcase-mockup-wrapper {
+        order: -1;
+        display: flex;
+        justify-content: center;
+      }
+      .modes-row {
+        grid-template-columns: 1fr;
+      }
+      .features-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .steps-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .download-panel {
+        grid-template-columns: 1fr;
+        padding: 32px 24px;
+      }
+    }
+
+    @media (max-width: 680px) {
+      .nav-menu {
+        display: none;
+      }
+      .mobile-bar {
+        display: flex;
+      }
+      .features-grid {
+        grid-template-columns: 1fr;
+      }
+      .steps-grid {
+        grid-template-columns: 1fr;
+      }
+      .hero {
+        padding: 36px 0 48px;
+      }
+      .section {
+        padding: 48px 0;
+      }
+      .mockup-phone {
+        max-width: 270px;
+        border-radius: 36px;
+      }
+      .mockup-screen {
+        border-radius: 26px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Navigation Bar -->
+  <header class="site-header">
+    <div class="container nav-wrapper">
+      <a href="#" class="brand">
+        <img src="logo.png" alt="Impostor Logo" class="brand-avatar" onerror="this.src='app/assets/images/logo.png'">
+        <span class="brand-title">Impostor</span>
+      </a>
+
+      <ul class="nav-menu">
+        <li><a href="#screens">Screenshots</a></li>
+        <li><a href="#modes">Game Modes</a></li>
+        <li><a href="#features">Features</a></li>
+        <li><a href="#how-to-play">Rules</a></li>
+        <li><a href="#faq">FAQ</a></li>
+      </ul>
+
+      <a href="impostor.apk" download="impostor.apk" class="btn-nav">
+        <svg viewBox="0 0 24 24"><path d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM17 13l-5 5-5-5h3V9h4v4h3z"/></svg>
+        <span>Download APK</span>
+      </a>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <section class="hero">
+    <div class="container hero-layout">
+      <div>
+        <div class="pill-status">
+          <span class="pill-dot"></span>
+          <span>Version 1.0.0 • Offline Local Multiplayer</span>
+        </div>
+
+        <h1 class="hero-headline">
+          One word.<br>
+          One <span class="highlight-impostor">impostor</span>.<br>
+          Trust no one.
+        </h1>
+
+        <p class="hero-description">
+          The social deduction party game designed for real-world gatherings. Connect over local Wi-Fi, hotspot, or pass a single phone around the room.
+        </p>
+
+        <div class="hero-cta-group">
+          <a href="impostor.apk" download="impostor.apk" class="btn-download-primary">
+            <svg viewBox="0 0 24 24"><path d="M5 20h14v-2H5v2zM12 2L6 8h4v6h4V8h4l-6-6z" transform="rotate(180 12 12)"/></svg>
+            <span>Download for Android</span>
+          </a>
+
+          <a href="#screens" class="btn-secondary">
+            <span>View Screenshots</span>
+          </a>
+        </div>
+
+        <div class="hero-meta">
+          <div class="hero-meta-item">
+            <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>
+            <span>62.4 MB APK</span>
+          </div>
+          <div class="hero-meta-item">
+            <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>
+            <span>Android 7.0+</span>
+          </div>
+          <div class="hero-meta-item">
+            <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>
+            <span>No Accounts or Ads</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Hero Phone Mockup -->
+      <div class="mockup-container">
+        <div class="mockup-phone">
+          <div class="mockup-screen">
+            <div class="mockup-camera">
+              <div class="mockup-lens"></div>
+            </div>
+            <img src="pics/1 (1).jpeg" alt="Impostor App Main Interface" class="mockup-screen-img" onerror="this.src='app/assets/images/pics/1 (1).jpeg'">
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Interactive Screenshots Showcase -->
+  <section class="section" id="screens">
+    <div class="container">
+      <div class="section-heading-wrap">
+        <p class="section-kicker">Interface Tour</p>
+        <h2 class="section-title">Clean, Focused In-Game Screens</h2>
+        <p class="section-subtitle">Walk through every stage of the game from room configuration to voting and results.</p>
+      </div>
+
+      <!-- Feature Card Showcase -->
+      <div class="showcase-card">
+        <div class="showcase-mockup-wrapper">
+          <div class="mockup-phone" style="max-width: 290px;">
+            <div class="mockup-screen">
+              <div class="mockup-camera">
+                <div class="mockup-lens"></div>
+              </div>
+              <img id="activeScreenImg" src="pics/1 (1).jpeg" alt="Game Screen Preview" class="mockup-screen-img" onerror="this.src='app/assets/images/pics/1 (1).jpeg'">
+            </div>
+          </div>
+        </div>
+
+        <div class="showcase-content">
+          <span class="showcase-tag" id="activeScreenTag">Setup</span>
+          <h3 class="showcase-title" id="activeScreenTitle">Room Setup & Categories</h3>
+          <p class="showcase-desc" id="activeScreenDesc">
+            Select from 15 balanced word categories or pick Random. Adjust round count, number of impostors, and discussion timers to suit your party.
+          </p>
+
+          <ul class="spec-list" id="activeScreenList">
+            <li class="spec-item">
+              <span class="spec-bullet"><svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg></span>
+              <span>15 hand-curated categories with 35 balanced words each</span>
+            </li>
+            <li class="spec-item">
+              <span class="spec-bullet"><svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg></span>
+              <span>Configurable clue rounds and discussion timers</span>
+            </li>
+            <li class="spec-item">
+              <span class="spec-bullet"><svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg></span>
+              <span>Seamless player setup for 3 to 10 players</span>
+            </li>
+          </ul>
+
+          <div class="showcase-nav">
+            <button class="btn-circle-nav" id="btnPrev" aria-label="Previous screen">
+              <svg viewBox="0 0 24 24"><path d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z"/></svg>
+            </button>
+            <button class="btn-circle-nav" id="btnNext" aria-label="Next screen">
+              <svg viewBox="0 0 24 24"><path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></svg>
+            </button>
+            <span class="showcase-pagination" id="activeScreenCounter">1 of 10</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Scrollable Thumbnail Selector Track -->
+      <div class="thumb-track" id="thumbTrack"></div>
+    </div>
+  </section>
+
+  <!-- Game Modes Section -->
+  <section class="section" id="modes">
+    <div class="container">
+      <div class="section-heading-wrap">
+        <p class="section-kicker">Multiplayer Flexibility</p>
+        <h2 class="section-title">Two Ways to Play</h2>
+        <p class="section-subtitle">Play across multiple devices on the same local network, or share one device around the room.</p>
+      </div>
+
+      <div class="modes-row">
+        <!-- Wi-Fi Mode -->
+        <div class="mode-box">
+          <div class="mode-icon-wrapper yellow">
+            <svg viewBox="0 0 24 24"><path d="M12 4C7.31 4 3.07 5.9 0 8.98L12 21 24 8.98A16.88 16.88 0 0 0 12 4zm0 4.5c3.08 0 5.86 1.25 7.89 3.28L12 19.67 4.11 11.78A11.13 11.13 0 0 1 12 8.5z"/></svg>
+          </div>
+          <h3 class="mode-box-title">Play on Local Wi-Fi or Hotspot</h3>
+          <p class="mode-box-desc">
+            One player hosts, creating an embedded WebSocket server directly on their phone. Friends join instantly by scanning the displayed QR code or entering the 4-letter room code.
+          </p>
+          <ul class="mode-checklist">
+            <li>
+              <svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+              <span>Instant QR code scanning</span>
+            </li>
+            <li>
+              <svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+              <span>Zero internet required — works on portable hotspot</span>
+            </li>
+            <li>
+              <svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+              <span>Built-in diagnostic support for router isolation</span>
+            </li>
+          </ul>
+        </div>
+
+        <!-- Pass & Play Mode -->
+        <div class="mode-box">
+          <div class="mode-icon-wrapper red">
+            <svg viewBox="0 0 24 24"><path d="M17 1.01L7 1c-1.1 0-2 .9-2 2v18c0 1.1.9 2 2 2h10c1.1 0 2-.9 2-2V3c0-1.1-.9-1.99-2-1.99zM17 19H7V5h10v14z"/></svg>
+          </div>
+          <h3 class="mode-box-title">Pass & Play (Single Phone)</h3>
+          <p class="mode-box-desc">
+            No Wi-Fi? Only one phone charged? Pass the phone to each player to view their secret role privately, discuss clues aloud, and pass the phone around for secret voting.
+          </p>
+          <ul class="mode-checklist">
+            <li>
+              <svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+              <span>Secret tap-and-hold role view</span>
+            </li>
+            <li>
+              <svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+              <span>Private voting screen for each player</span>
+            </li>
+            <li>
+              <svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+              <span>Ideal for flights, road trips, and outdoor events</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Core Features Grid -->
+  <section class="section" id="features">
+    <div class="container">
+      <div class="section-heading-wrap">
+        <p class="section-kicker">Core Gameplay</p>
+        <h2 class="section-title">Engineered for Game Nights</h2>
+        <p class="section-subtitle">Thoughtful details designed for quick setup and balanced competition.</p>
+      </div>
+
+      <div class="features-grid">
+        <div class="feature-card">
+          <div class="feature-icon-badge">
+            <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg>
+          </div>
+          <h4>The Impostor Steal</h4>
+          <p>If caught during the voting phase, the impostor can still steal the win by correctly guessing the secret crew word.</p>
+        </div>
+
+        <div class="feature-card">
+          <div class="feature-icon-badge">
+            <svg viewBox="0 0 24 24"><path d="M4 6H2v14c0 1.1.9 2 2 2h14v-2H4V6zm16-4H8c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm0 14H8V4h12v12z"/></svg>
+          </div>
+          <h4>15 Curated Categories</h4>
+          <p>Animals, Food, Movies, Countries, Video Games, Brands, Sports, and more. 525 balanced words with no obscure fillers.</p>
+        </div>
+
+        <div class="feature-card">
+          <div class="feature-icon-badge">
+            <svg viewBox="0 0 24 24"><path d="M18 13h-.68l-2 2h1.91L19 17H5l1.78-2h2.05l-2-2H6l-3 3v4c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2v-4l-3-3zm-1-5.05l-4.95 4.95-3.54-3.54 4.95-4.95L17 7.95zm-4.24-5.66L6.39 8.66a.996.996 0 0 0 0 1.41l4.95 4.95c.39.39 1.02.39 1.41 0l6.36-6.36a.996.996 0 0 0 0-1.41L14.16 2.29a.996.996 0 0 0-1.4-.01z"/></svg>
+          </div>
+          <h4>Anonymous Voting</h4>
+          <p>Every vote is cast in secret. No one sees who voted for whom until the final tally is locked and announced.</p>
+        </div>
+
+        <div class="feature-card">
+          <div class="feature-icon-badge">
+            <svg viewBox="0 0 24 24"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm0 10.99h7c-.53 4.12-3.28 7.79-7 8.94V12H5V6.3l7-3.11v8.8z"/></svg>
+          </div>
+          <h4>Zero Telemetry & Tracking</h4>
+          <p>No account creation, no analytics, no external servers, and no advertisements. Completely private party gaming.</p>
+        </div>
+
+        <div class="feature-card">
+          <div class="feature-icon-badge">
+            <svg viewBox="0 0 24 24"><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10 10-4.5 10-10S17.5 2 12 2zm1 14h-2v-2h2v2zm0-4h-2V7h2v5z"/></svg>
+          </div>
+          <h4>Network Diagnostics</h4>
+          <p>Automated subnet mismatch detection and router AP-isolation alerts provide actionable tips if your router blocks clients.</p>
+        </div>
+
+        <div class="feature-card">
+          <div class="feature-icon-badge">
+            <svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/></svg>
+          </div>
+          <h4>Full Host Controls</h4>
+          <p>The host can reconfigure rounds, kick idle players, choose network binding IPs, or restart the match in seconds.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- How to Play Section -->
+  <section class="section" id="how-to-play">
+    <div class="container">
+      <div class="section-heading-wrap">
+        <p class="section-kicker">Rules & Structure</p>
+        <h2 class="section-title">How a Round Works</h2>
+        <p class="section-subtitle">Simple to learn, high replayability across any group size.</p>
+      </div>
+
+      <div class="steps-grid">
+        <div class="step-box">
+          <div class="step-index">01</div>
+          <h4>Role Reveal</h4>
+          <p>Crewmates receive the secret word (e.g. <em>"Espresso"</em>). The impostor only sees the category (e.g. <em>"Food & Drink"</em>).</p>
+        </div>
+
+        <div class="step-box">
+          <div class="step-index">02</div>
+          <h4>Clue Exchange</h4>
+          <p>Players take turns giving a single word clue. Give enough to signal crewmates without giving away the word to the impostor.</p>
+        </div>
+
+        <div class="step-box">
+          <div class="step-index">03</div>
+          <h4>Discussion</h4>
+          <p>Debate clues, analyze hesitations, and interrogate suspects before moving into the secret voting round.</p>
+        </div>
+
+        <div class="step-box">
+          <div class="step-index">04</div>
+          <h4>Vote or Steal</h4>
+          <p>Cast votes. If the impostor is caught, they get one chance to guess the secret word and claim the win.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Download Banner -->
+  <section class="container download-section">
+    <div class="download-panel">
+      <div>
+        <h2>Download Impostor for Android</h2>
+        <p>Get the standalone release APK directly. No app store login required. Installs in seconds.</p>
+
+        <a href="impostor.apk" download="impostor.apk" class="btn-download-primary">
+          <svg viewBox="0 0 24 24"><path d="M5 20h14v-2H5v2zM12 2L6 8h4v6h4V8h4l-6-6z" transform="rotate(180 12 12)"/></svg>
+          <span>Download Release APK (62.4 MB)</span>
+        </a>
+      </div>
+
+      <div class="install-card">
+        <div class="install-card-title">
+          <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg>
+          <span>Installation Steps</span>
+        </div>
+        <ul class="install-step-list">
+          <li>
+            <span class="num">1</span>
+            <span>Tap Download to save the APK file.</span>
+          </li>
+          <li>
+            <span class="num">2</span>
+            <span>Open the downloaded file on your Android phone.</span>
+          </li>
+          <li>
+            <span class="num">3</span>
+            <span>If prompted, toggle <strong>Allow from this source</strong>.</span>
+          </li>
+          <li>
+            <span class="num">4</span>
+            <span>Tap <strong>Install</strong> and launch the game.</span>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ Section -->
+  <section class="section" id="faq">
+    <div class="container">
+      <div class="section-heading-wrap">
+        <p class="section-kicker">Help & Technical Details</p>
+        <h2 class="section-title">Frequently Asked Questions</h2>
+      </div>
+
+      <div class="faq-container">
+        <div class="faq-item">
+          <button class="faq-btn" type="button">
+            <span>Does this require an active internet connection?</span>
+            <svg viewBox="0 0 24 24"><path d="M7.41 8.59L12 13.17l4.59-4.58L18 10l-6 6-6-6 1.41-1.41z"/></svg>
+          </button>
+          <div class="faq-body">
+            No. Impostor operates entirely on local device networks. The host device runs an embedded Python WebSocket server. Communication occurs over local Wi-Fi or a personal mobile hotspot without touching external servers.
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <button class="faq-btn" type="button">
+            <span>What should I do if players can't connect over Wi-Fi?</span>
+            <svg viewBox="0 0 24 24"><path d="M7.41 8.59L12 13.17l4.59-4.58L18 10l-6 6-6-6 1.41-1.41z"/></svg>
+          </button>
+          <div class="faq-body">
+            Some home and public Wi-Fi routers have "AP Isolation" or "Client Isolation" turned on to prevent devices from communicating with one another. The recommended solution is to turn on <strong>Mobile Hotspot</strong> on the host phone and connect other phones to it.
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <button class="faq-btn" type="button">
+            <span>How many players are supported?</span>
+            <svg viewBox="0 0 24 24"><path d="M7.41 8.59L12 13.17l4.59-4.58L18 10l-6 6-6-6 1.41-1.41z"/></svg>
+          </button>
+          <div class="faq-body">
+            Impostor supports 3 to 10 players in both "Play on Wi-Fi" and "Pass & Play" modes. You can configure either 1 or 2 impostors depending on player count.
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <button class="faq-btn" type="button">
+            <span>Is the APK safe to install?</span>
+            <svg viewBox="0 0 24 24"><path d="M7.41 8.59L12 13.17l4.59-4.58L18 10l-6 6-6-6 1.41-1.41z"/></svg>
+          </button>
+          <div class="faq-body">
+            Yes. The APK is compiled directly from clean Flutter and Python code. It requires only standard network socket permissions to host the local room and camera access to scan QR codes.
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="container footer-content">
+      <div style="display: flex; align-items: center; gap: 10px;">
+        <img src="logo.png" alt="Impostor" style="width: 24px; height: 24px; border-radius: 6px;" onerror="this.src='app/assets/images/logo.png'">
+        <span style="font-weight: 700; color: var(--charcoal-900);">Impostor</span>
+        <span>• Local Offline Party Game</span>
+      </div>
+
+      <div>
+        <a href="impostor.apk" download="impostor.apk" style="font-weight: 700; color: var(--charcoal-900);">Download APK (v1.0.0)</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Sticky Mobile Bar -->
+  <div class="mobile-bar">
+    <div class="mobile-bar-info">
+      <img src="logo.png" alt="App Icon" onerror="this.src='app/assets/images/logo.png'">
+      <div class="mobile-bar-text">
+        <div class="title">Impostor</div>
+        <div class="sub">v1.0.0 • 62.4 MB</div>
+      </div>
+    </div>
+    <a href="impostor.apk" download="impostor.apk" class="btn-mobile-download">Download</a>
+  </div>
+
+  <!-- Interactive Screen Data & Slider Script -->
+  <script>
+    const screenData = [
+      {
+        src: 'pics/1 (1).jpeg',
+        fallback: 'app/assets/images/pics/1 (1).jpeg',
+        tag: 'Configuration',
+        title: 'Game Setup & Category Selection',
+        desc: 'Select from 15 balanced word categories or choose Random. Set round duration, impostor count, and discussion limits before beginning.',
+        points: [
+          '15 categories with 525 curated words',
+          'Configurable clue rounds and discussion timers',
+          'Smooth setup for 3 to 10 players'
+        ]
+      },
+      {
+        src: 'pics/1 (2).jpeg',
+        fallback: 'app/assets/images/pics/1 (2).jpeg',
+        tag: 'Multiplayer',
+        title: 'Instant QR Code Lobby',
+        desc: 'The host device generates a local QR code and room ID. Nearby players scan to join the lobby over local Wi-Fi or hotspot.',
+        points: [
+          'Automatic network IP detection',
+          'Fast QR scanner built into the client',
+          'Real-time player presence roster'
+        ]
+      },
+      {
+        src: 'pics/1 (3).jpeg',
+        fallback: 'app/assets/images/pics/1 (3).jpeg',
+        tag: 'Role Reveal',
+        title: 'Impostor Assignment',
+        desc: 'The impostor does not receive the secret word. Only the category hint is displayed, requiring bluffing and careful clue listening.',
+        points: [
+          'Tactile tap-to-reveal privacy barrier',
+          'Category hint aids in blending in',
+          'Enables the end-of-round steal mechanic'
+        ]
+      },
+      {
+        src: 'pics/1 (4).jpeg',
+        fallback: 'app/assets/images/pics/1 (4).jpeg',
+        tag: 'Role Reveal',
+        title: 'Crewmate Assignment',
+        desc: 'Crewmates see both the secret word and category. The goal is to signal fellow crew members without giving away the word.',
+        points: [
+          'Clear word and category typography',
+          'Anti-peeking confirmation control',
+          'Synchronized transition to clue phase'
+        ]
+      },
+      {
+        src: 'pics/1 (5).jpeg',
+        fallback: 'app/assets/images/pics/1 (5).jpeg',
+        tag: 'Clue Round',
+        title: 'Turn-Based Clue Flow',
+        desc: 'Players speak a single-word clue aloud in turn order, tapping "I Said It!" to hand the floor over to the next player.',
+        points: [
+          'Active speaker indicator with round tracker',
+          'Large touch target for smooth turn passing',
+          'Maintains conversational game pace'
+        ]
+      },
+      {
+        src: 'pics/1 (6).jpeg',
+        fallback: 'app/assets/images/pics/1 (6).jpeg',
+        tag: 'Discussion',
+        title: 'Debate & Interrogation',
+        desc: 'A synchronized countdown timer governs the discussion phase while players debate clues and defend suspicions.',
+        points: [
+          'Visible countdown timer with skip option',
+          'Clear suspect status indicators',
+          'Seamless transition to anonymous voting'
+        ]
+      },
+      {
+        src: 'pics/1 (7).jpeg',
+        fallback: 'app/assets/images/pics/1 (7).jpeg',
+        tag: 'Voting',
+        title: 'Anonymous Ballot',
+        desc: 'Each player selects their suspect on a private screen. Votes remain concealed until all participants have submitted.',
+        points: [
+          'Secret ballot protects against peer bias',
+          'Clean responsive player selector',
+          'Live vote progress counter'
+        ]
+      },
+      {
+        src: 'pics/1 (8).jpeg',
+        fallback: 'app/assets/images/pics/1 (8).jpeg',
+        tag: 'Final Chance',
+        title: 'Impostor Steal Attempt',
+        desc: 'If identified by the crew, the impostor enters a final guess for the secret word to overturn the decision and claim the match.',
+        points: [
+          'Suspenseful turnaround mechanic',
+          'Normalized word verification',
+          'Rewards perceptive listening throughout rounds'
+        ]
+      },
+      {
+        src: 'pics/1 (9).jpeg',
+        fallback: 'app/assets/images/pics/1 (9).jpeg',
+        tag: 'Results',
+        title: 'Round Results & Voting Tally',
+        desc: 'View outcome statistics, vote breakdowns, the revealed secret word, and launch directly into the next round.',
+        points: [
+          'Complete vote distribution breakdown',
+          'One-tap rematch initiation',
+          'Cumulative scorekeeping support'
+        ]
+      },
+      {
+        src: 'pics/1 (10).jpeg',
+        fallback: 'app/assets/images/pics/1 (10).jpeg',
+        tag: 'Host Drawer',
+        title: 'Network & Host Controls',
+        desc: 'Host controls allow selecting between multiple active network interfaces, adjusting room options, and managing participants.',
+        points: [
+          'Multi-interface network selection',
+          'Direct embedded server control',
+          'Diagnostic reachability indicators'
+        ]
+      }
+    ];
+
+    let activeIndex = 0;
+
+    const activeScreenImg = document.getElementById('activeScreenImg');
+    const activeScreenTag = document.getElementById('activeScreenTag');
+    const activeScreenTitle = document.getElementById('activeScreenTitle');
+    const activeScreenDesc = document.getElementById('activeScreenDesc');
+    const activeScreenList = document.getElementById('activeScreenList');
+    const activeScreenCounter = document.getElementById('activeScreenCounter');
+    const thumbTrack = document.getElementById('thumbTrack');
+    const btnPrev = document.getElementById('btnPrev');
+    const btnNext = document.getElementById('btnNext');
+
+    // Build Thumbnail Track
+    screenData.forEach((item, idx) => {
+      const card = document.createElement('div');
+      card.className = `thumb-card ${idx === 0 ? 'active' : ''}`;
+      card.innerHTML = `
+        <div class="thumb-screen-preview">
+          <img src="${item.src}" alt="${item.title}" onerror="this.src='${item.fallback}'">
+        </div>
+        <div class="thumb-label">${idx + 1}. ${item.tag}</div>
+      `;
+      card.addEventListener('click', () => setScreen(idx));
+      thumbTrack.appendChild(card);
+    });
+
+    function setScreen(index) {
+      activeIndex = index;
+      const data = screenData[index];
+
+      activeScreenImg.style.opacity = '0';
+      setTimeout(() => {
+        activeScreenImg.src = data.src;
+        activeScreenImg.onerror = () => { activeScreenImg.src = data.fallback; };
+        activeScreenImg.style.opacity = '1';
+      }, 120);
+
+      activeScreenTag.textContent = data.tag;
+      activeScreenTitle.textContent = data.title;
+      activeScreenDesc.textContent = data.desc;
+      activeScreenCounter.textContent = `${index + 1} of ${screenData.length}`;
+
+      activeScreenList.innerHTML = data.points.map(p => `
+        <li class="spec-item">
+          <span class="spec-bullet"><svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg></span>
+          <span>${p}</span>
+        </li>
+      `).join('');
+
+      document.querySelectorAll('.thumb-card').forEach((card, i) => {
+        card.classList.toggle('active', i === index);
+      });
+    }
+
+    btnPrev.addEventListener('click', () => {
+      const next = (activeIndex - 1 + screenData.length) % screenData.length;
+      setScreen(next);
+      document.querySelectorAll('.thumb-card')[next].scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+    });
+
+    btnNext.addEventListener('click', () => {
+      const next = (activeIndex + 1) % screenData.length;
+      setScreen(next);
+      document.querySelectorAll('.thumb-card')[next].scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+    });
+
+    // Keyboard navigation
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowLeft') btnPrev.click();
+      if (e.key === 'ArrowRight') btnNext.click();
+    });
+
+    // FAQ Accordion
+    document.querySelectorAll('.faq-item').forEach(item => {
+      const btn = item.querySelector('.faq-btn');
+      btn.addEventListener('click', () => {
+        const isOpen = item.classList.contains('open');
+        document.querySelectorAll('.faq-item').forEach(el => el.classList.remove('open'));
+        if (!isOpen) item.classList.add('open');
+      });
+    });
+  </script>
+</body>
+</html>

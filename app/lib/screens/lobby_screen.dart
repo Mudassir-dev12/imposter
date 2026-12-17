@@ -4,10 +4,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 
 import '../core/theme.dart';
+import '../models/game_categories.dart';
 import '../models/protocol_models.dart';
 import '../models/qr_payload.dart';
 import '../services/host_service.dart';
 import '../state/game_providers.dart';
+import '../widgets/pill_segmented_control.dart';
 
 class LobbyScreen extends ConsumerStatefulWidget {
   const LobbyScreen({super.key});
@@ -40,10 +42,18 @@ class _LobbyScreenState extends ConsumerState<LobbyScreen> {
     int discussionSec = currentSettings.discussionTimerSeconds;
     bool seesCategory = currentSettings.impostorSeesCategory;
 
+    final categories = [
+      'random',
+      ...GameCategories.allCategoryIds,
+    ];
+    if (!categories.contains(category)) {
+      category = 'random';
+    }
+
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: AppTheme.surface,
+      backgroundColor: AppTheme.cardWhite,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
@@ -62,13 +72,14 @@ class _LobbyScreenState extends ConsumerState<LobbyScreen> {
               children: [
                 const Row(
                   children: [
-                    Icon(Icons.tune_rounded, color: AppTheme.primaryLight),
+                    Icon(Icons.tune_rounded, color: AppTheme.charcoalNavy),
                     SizedBox(width: 8),
                     Text(
                       'Game Settings',
                       style: TextStyle(
-                        fontSize: 20,
-                        fontWeight: FontWeight.bold,
+                        fontSize: 22,
+                        fontWeight: FontWeight.w900,
+                        color: AppTheme.charcoalNavy,
                       ),
                     ),
                   ],
@@ -79,16 +90,18 @@ class _LobbyScreenState extends ConsumerState<LobbyScreen> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    const Text('Clue Rounds', style: TextStyle(fontSize: 16)),
-                    SegmentedButton<int>(
+                    const Text(
+                      'Clue Rounds',
+                      style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: AppTheme.charcoalNavy),
+                    ),
+                    PillSegmentedControl<int>(
+                      selected: rounds,
                       segments: const [
-                        ButtonSegment(value: 1, label: Text('1')),
-                        ButtonSegment(value: 2, label: Text('2')),
-                        ButtonSegment(value: 3, label: Text('3')),
+                        PillSegment(value: 1, label: '1'),
+                        PillSegment(value: 2, label: '2'),
+                        PillSegment(value: 3, label: '3'),
                       ],
-                      selected: {rounds},
-                      onSelectionChanged: (val) =>
-                          setModalState(() => rounds = val.first),
+                      onSelected: (val) => setModalState(() => rounds = val),
                     ),
                   ],
                 ),
@@ -98,15 +111,56 @@ class _LobbyScreenState extends ConsumerState<LobbyScreen> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    const Text('Impostors', style: TextStyle(fontSize: 16)),
-                    SegmentedButton<int>(
+                    const Text(
+                      'Impostors',
+                      style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: AppTheme.charcoalNavy),
+                    ),
+                    PillSegmentedControl<int>(
+                      selected: impostors,
                       segments: const [
-                        ButtonSegment(value: 1, label: Text('1')),
-                        ButtonSegment(value: 2, label: Text('2 (7+ p)')),
+                        PillSegment(value: 1, label: '1'),
+                        PillSegment(value: 2, label: '2'),
                       ],
-                      selected: {impostors},
-                      onSelectionChanged: (val) =>
-                          setModalState(() => impostors = val.first),
+                      onSelected: (val) => setModalState(() => impostors = val),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 16),
+
+                // Category
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    const Text(
+                      'Category',
+                      style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: AppTheme.charcoalNavy),
+                    ),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                      decoration: BoxDecoration(
+                        color: AppTheme.lightYellow,
+                        borderRadius: BorderRadius.circular(10),
+                        border: Border.all(color: AppTheme.goldenBorder),
+                      ),
+                      child: DropdownButtonHideUnderline(
+                        child: DropdownButton<String>(
+                          value: category,
+                          isDense: true,
+                          dropdownColor: AppTheme.lightYellow,
+                          style: const TextStyle(color: AppTheme.charcoalNavy, fontWeight: FontWeight.w700),
+                          items: categories.map((c) {
+                            final emoji = GameCategories.getEmoji(c);
+                            final label = c == 'random' ? 'Random Category' : c;
+                            return DropdownMenuItem(
+                              value: c,
+                              child: Text('$emoji  $label'),
+                            );
+                          }).toList(),
+                          onChanged: (val) {
+                            if (val != null) setModalState(() => category = val);
+                          },
+                        ),
+                      ),
                     ),
                   ],
                 ),
@@ -118,51 +172,55 @@ class _LobbyScreenState extends ConsumerState<LobbyScreen> {
                   children: [
                     const Text(
                       'Discussion Timer',
-                      style: TextStyle(fontSize: 16),
+                      style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: AppTheme.charcoalNavy),
                     ),
                     DropdownButton<int>(
                       value: discussionSec,
-                      dropdownColor: AppTheme.surfaceElevated,
+                      dropdownColor: AppTheme.cardWhite,
+                      style: const TextStyle(color: AppTheme.charcoalNavy, fontWeight: FontWeight.w700),
                       items: const [
                         DropdownMenuItem(value: 0, child: Text('No Timer')),
-                        DropdownMenuItem(value: 45, child: Text('45s')),
+                        DropdownMenuItem(value: 30, child: Text('30s')),
                         DropdownMenuItem(value: 60, child: Text('60s')),
                         DropdownMenuItem(value: 90, child: Text('90s')),
-                        DropdownMenuItem(value: 120, child: Text('2m')),
+                        DropdownMenuItem(value: 120, child: Text('120s')),
                       ],
                       onChanged: (val) {
-                        if (val != null) {
-                          setModalState(() => discussionSec = val);
-                        }
+                        if (val != null) setModalState(() => discussionSec = val);
                       },
                     ),
                   ],
                 ),
                 const SizedBox(height: 16),
 
-                // Impostor sees category hint
+                // Impostor Sees Category
                 SwitchListTile(
                   contentPadding: EdgeInsets.zero,
                   title: const Text(
-                    'Impostor sees category hint',
-                    style: TextStyle(fontSize: 16),
+                    'Impostor Sees Category',
+                    style: TextStyle(color: AppTheme.charcoalNavy, fontWeight: FontWeight.w700),
+                  ),
+                  subtitle: const Text(
+                    'Gives the Impostor a clue about the topic',
+                    style: TextStyle(color: AppTheme.mutedGrey, fontSize: 13),
                   ),
                   value: seesCategory,
-                  activeThumbColor: AppTheme.primaryLight,
+                  activeTrackColor: AppTheme.goldenYellow,
+                  activeColor: AppTheme.charcoalNavy,
                   onChanged: (val) => setModalState(() => seesCategory = val),
                 ),
                 const SizedBox(height: 24),
 
                 ElevatedButton(
                   onPressed: () {
-                    final updated = currentSettings.copyWith(
+                    final newSettings = GameSettingsModel(
                       clueRounds: rounds,
                       impostorCount: impostors,
                       category: category,
                       discussionTimerSeconds: discussionSec,
                       impostorSeesCategory: seesCategory,
                     );
-                    ref.read(gameClientProvider).updateSettings(updated);
+                    ref.read(gameClientProvider).updateSettings(newSettings);
                     Navigator.of(context).pop();
                   },
                   child: const Text('Save Settings'),
@@ -178,23 +236,28 @@ class _LobbyScreenState extends ConsumerState<LobbyScreen> {
   @override
   Widget build(BuildContext context) {
     final roomState = ref.watch(roomStateProvider).value;
-    final isHost = ref.watch(isHostProvider);
     final client = ref.read(gameClientProvider);
 
     if (roomState == null) {
-      return const Scaffold(body: Center(child: CircularProgressIndicator()));
+      return const Scaffold(
+        backgroundColor: AppTheme.creamBackground,
+        body: Center(
+          child: CircularProgressIndicator(
+            valueColor: AlwaysStoppedAnimation<Color>(AppTheme.charcoalNavy),
+          ),
+        ),
+      );
     }
 
+    final isHost = ref.watch(isHostProvider);
     final players = roomState.players;
-    final canStart = players.length >= 3;
+    final canStart = isHost && players.length >= 3;
 
-    String resolvedHostIp = ref.watch(hostIpProvider) ??
-        HostService().lastResolvedHostIp ??
-        '';
+    final manualIp = ref.watch(hostIpProvider);
+    String resolvedHostIp = manualIp ?? '';
     int resolvedPort = HostService.defaultPort;
 
-    // On guest devices or if host provider is loopback, resolve from client's active server connection
-    if (resolvedHostIp.isEmpty || resolvedHostIp == '127.0.0.1') {
+    if (resolvedHostIp.isEmpty) {
       final sAddr = client.serverAddress;
       if (sAddr != null && sAddr.isNotEmpty) {
         final colonIdx = sAddr.lastIndexOf(':');
@@ -226,11 +289,20 @@ class _LobbyScreenState extends ConsumerState<LobbyScreen> {
     ).encodeJson();
 
     final screenWidth = MediaQuery.of(context).size.width;
-    final qrSize = (screenWidth * 0.70).clamp(200.0, 320.0);
+    final qrSize = (screenWidth * 0.65).clamp(180.0, 300.0);
 
     return Scaffold(
+      backgroundColor: AppTheme.creamBackground,
       appBar: AppBar(
-        title: const Text('Game Lobby'),
+        title: const Text(
+          'Game Lobby',
+          style: TextStyle(
+            fontSize: 24,
+            fontWeight: FontWeight.w900,
+            color: AppTheme.charcoalNavy,
+            letterSpacing: -0.3,
+          ),
+        ),
         backgroundColor: Colors.transparent,
         elevation: 0,
         actions: [
@@ -243,29 +315,26 @@ class _LobbyScreenState extends ConsumerState<LobbyScreen> {
             onPressed: () => client.leaveRoom(),
           ),
         ],
+        bottom: const PreferredSize(
+          preferredSize: Size.fromHeight(1),
+          child: Divider(color: AppTheme.charcoalNavy, thickness: 1, height: 1),
+        ),
       ),
       body: SafeArea(
         child: SingleChildScrollView(
           physics: const AlwaysScrollableScrollPhysics(),
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              // Room Code & Host Join Info Card
+              // Room Code Card
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
                 decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    colors: [
-                      AppTheme.primary.withAlpha(50),
-                      AppTheme.surfaceElevated,
-                    ],
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                  ),
+                  color: AppTheme.cardWhite,
                   borderRadius: BorderRadius.circular(18),
                   border: Border.all(
-                    color: AppTheme.primary.withAlpha(100),
+                    color: AppTheme.goldenBorder,
                     width: 1.5,
                   ),
                 ),
@@ -283,19 +352,19 @@ class _LobbyScreenState extends ConsumerState<LobbyScreen> {
                               'ROOM CODE',
                               style: TextStyle(
                                 fontSize: 11,
-                                fontWeight: FontWeight.bold,
+                                fontWeight: FontWeight.w900,
                                 letterSpacing: 2,
-                                color: AppTheme.textSecondary,
+                                color: AppTheme.mutedGrey,
                               ),
                             ),
                             const SizedBox(height: 2),
                             Text(
                               roomState.roomCode,
                               style: const TextStyle(
-                                fontSize: 34,
+                                fontSize: 36,
                                 fontWeight: FontWeight.w900,
                                 letterSpacing: 6,
-                                color: Colors.white,
+                                color: AppTheme.charcoalNavy,
                               ),
                             ),
                           ],
@@ -306,11 +375,8 @@ class _LobbyScreenState extends ConsumerState<LobbyScreen> {
                             vertical: 6,
                           ),
                           decoration: BoxDecoration(
-                            color: AppTheme.primary.withAlpha(40),
+                            color: AppTheme.goldenYellow,
                             borderRadius: BorderRadius.circular(20),
-                            border: Border.all(
-                              color: AppTheme.primaryLight.withAlpha(80),
-                            ),
                           ),
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
@@ -318,15 +384,15 @@ class _LobbyScreenState extends ConsumerState<LobbyScreen> {
                               const Icon(
                                 Icons.people_alt_rounded,
                                 size: 14,
-                                color: AppTheme.primaryLight,
+                                color: AppTheme.charcoalNavy,
                               ),
                               const SizedBox(width: 6),
                               Text(
                                 '${players.length} / 10',
                                 style: const TextStyle(
                                   fontSize: 13,
-                                  color: AppTheme.primaryLight,
-                                  fontWeight: FontWeight.bold,
+                                  color: AppTheme.charcoalNavy,
+                                  fontWeight: FontWeight.w900,
                                 ),
                               ),
                             ],
@@ -355,8 +421,8 @@ class _LobbyScreenState extends ConsumerState<LobbyScreen> {
                           children: [
                             const Icon(
                               Icons.copy_rounded,
-                              size: 12,
-                              color: AppTheme.accent,
+                              size: 13,
+                              color: AppTheme.charcoalNavy,
                             ),
                             const SizedBox(width: 6),
                             Flexible(
@@ -365,8 +431,8 @@ class _LobbyScreenState extends ConsumerState<LobbyScreen> {
                                 style: const TextStyle(
                                   fontFamily: 'monospace',
                                   fontSize: 12,
-                                  color: AppTheme.accent,
-                                  fontWeight: FontWeight.bold,
+                                  color: AppTheme.charcoalNavy,
+                                  fontWeight: FontWeight.w600,
                                 ),
                                 overflow: TextOverflow.ellipsis,
                               ),
@@ -378,13 +444,9 @@ class _LobbyScreenState extends ConsumerState<LobbyScreen> {
                   ],
                 ),
               ),
+              const SizedBox(height: 16),
 
-              // QR Code Section:
-              // Prominently shown on ALL screens in the lobby (Host and Guests)
-              // at ~70% screen width with white background, quiet margin,
-              // and high error correction (QrErrorCorrectLevel.H).
-              // Kept near the top so it is directly visible without scrolling on small phones.
-              const SizedBox(height: 12),
+              // QR Code Card
               Center(
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
@@ -393,11 +455,12 @@ class _LobbyScreenState extends ConsumerState<LobbyScreen> {
                       decoration: BoxDecoration(
                         color: Colors.white,
                         borderRadius: BorderRadius.circular(18),
+                        border: Border.all(color: AppTheme.goldenBorder, width: 1.5),
                         boxShadow: [
                           BoxShadow(
-                            color: Colors.black.withAlpha(50),
-                            blurRadius: 14,
-                            offset: const Offset(0, 4),
+                            color: Colors.black.withOpacity(0.04),
+                            blurRadius: 10,
+                            offset: const Offset(0, 3),
                           ),
                         ],
                       ),
@@ -411,11 +474,11 @@ class _LobbyScreenState extends ConsumerState<LobbyScreen> {
                         padding: const EdgeInsets.all(8),
                         eyeStyle: const QrEyeStyle(
                           eyeShape: QrEyeShape.square,
-                          color: Colors.black,
+                          color: AppTheme.charcoalNavy,
                         ),
                         dataModuleStyle: const QrDataModuleStyle(
                           dataModuleShape: QrDataModuleShape.square,
-                          color: Colors.black,
+                          color: AppTheme.charcoalNavy,
                         ),
                       ),
                     ),
@@ -426,15 +489,15 @@ class _LobbyScreenState extends ConsumerState<LobbyScreen> {
                         Icon(
                           Icons.qr_code_scanner_rounded,
                           size: 14,
-                          color: AppTheme.textSecondary,
+                          color: AppTheme.mutedGrey,
                         ),
                         SizedBox(width: 6),
                         Text(
                           'Scan with Imposter app to join room',
                           style: TextStyle(
                             fontSize: 12,
-                            color: AppTheme.textSecondary,
-                            fontWeight: FontWeight.w500,
+                            color: AppTheme.mutedGrey,
+                            fontWeight: FontWeight.w600,
                           ),
                         ),
                       ],
@@ -446,70 +509,76 @@ class _LobbyScreenState extends ConsumerState<LobbyScreen> {
               if (isHost && resolvedHostIp == '127.0.0.1') ...[
                 const SizedBox(height: 8),
                 Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 10,
-                    vertical: 4,
-                  ),
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                   decoration: BoxDecoration(
-                    color: AppTheme.accent.withAlpha(20),
+                    color: AppTheme.lightYellow,
                     borderRadius: BorderRadius.circular(8),
-                    border:
-                        Border.all(color: AppTheme.accent.withAlpha(60)),
+                    border: Border.all(color: AppTheme.goldenBorder),
                   ),
                   child: const Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Icon(
-                        Icons.wifi_off_rounded,
-                        size: 14,
-                        color: AppTheme.accent,
-                      ),
+                      Icon(Icons.wifi_off_rounded, size: 14, color: AppTheme.charcoalNavy),
                       SizedBox(width: 6),
                       Flexible(
                         child: Text(
-                          'Offline / Hotspot off. Turn on Hotspot for friends.',
-                          style: TextStyle(
-                            fontSize: 11,
-                            color: AppTheme.accent,
-                          ),
+                          'Offline / Hotspot off. Turn on Hotspot for friends to join.',
+                          style: TextStyle(fontSize: 11, color: AppTheme.charcoalNavy, fontWeight: FontWeight.w600),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ] else if (isHost) ...[
+                const SizedBox(height: 8),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                  decoration: BoxDecoration(
+                    color: AppTheme.lightYellow.withOpacity(0.5),
+                    borderRadius: BorderRadius.circular(8),
+                    border: Border.all(color: AppTheme.goldenBorder.withOpacity(0.5)),
+                  ),
+                  child: const Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(Icons.tips_and_updates_outlined, size: 14, color: AppTheme.charcoalNavy),
+                      SizedBox(width: 6),
+                      Flexible(
+                        child: Text(
+                          'Tip: If friends on Wi-Fi cannot connect (AP Isolation), turn on Hotspot on this phone.',
+                          style: TextStyle(fontSize: 11, color: AppTheme.charcoalNavy, fontWeight: FontWeight.w500),
                         ),
                       ),
                     ],
                   ),
                 ),
               ],
-              const SizedBox(height: 12),
+              const SizedBox(height: 16),
 
-              // Settings summary chip (tap to edit if host)
+              // Settings summary chip
               InkWell(
                 onTap: isHost
                     ? () => _openSettingsDialog(context, roomState.settings)
                     : null,
                 borderRadius: BorderRadius.circular(12),
                 child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 10,
-                  ),
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                   decoration: BoxDecoration(
-                    color: AppTheme.surface,
+                    color: AppTheme.cardWhite,
                     borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: AppTheme.border),
+                    border: Border.all(color: AppTheme.softBorder),
                   ),
                   child: Row(
                     children: [
-                      const Icon(
-                        Icons.tune_rounded,
-                        size: 18,
-                        color: AppTheme.accent,
-                      ),
+                      const Icon(Icons.tune_rounded, size: 18, color: AppTheme.charcoalNavy),
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(
-                          '${roomState.settings.clueRounds} Rounds • ${roomState.settings.impostorCount} Impostor • ${roomState.settings.category}',
+                          '${roomState.settings.clueRounds} Rounds • ${roomState.settings.impostorCount} Impostor • ${GameCategories.getEmoji(roomState.settings.category)} ${GameCategories.getDisplayName(roomState.settings.category)}',
                           style: const TextStyle(
                             fontSize: 13,
-                            color: AppTheme.textSecondary,
+                            color: AppTheme.charcoalNavy,
+                            fontWeight: FontWeight.w600,
                           ),
                         ),
                       ),
@@ -518,24 +587,24 @@ class _LobbyScreenState extends ConsumerState<LobbyScreen> {
                           'EDIT',
                           style: TextStyle(
                             fontSize: 12,
-                            color: AppTheme.accent,
-                            fontWeight: FontWeight.bold,
+                            color: AppTheme.charcoalNavy,
+                            fontWeight: FontWeight.w900,
                           ),
                         ),
                     ],
                   ),
                 ),
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: 18),
 
               // Player List
               const Text(
                 'PLAYERS',
                 style: TextStyle(
                   fontSize: 12,
-                  fontWeight: FontWeight.bold,
+                  fontWeight: FontWeight.w900,
                   letterSpacing: 1.2,
-                  color: AppTheme.textSecondary,
+                  color: AppTheme.charcoalNavy,
                 ),
               ),
               const SizedBox(height: 8),
@@ -549,19 +618,13 @@ class _LobbyScreenState extends ConsumerState<LobbyScreen> {
                   final isMe = p.id == roomState.myId;
 
                   return Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 16,
-                      vertical: 12,
-                    ),
+                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                     decoration: BoxDecoration(
-                      color: isMe
-                          ? AppTheme.primary.withAlpha(25)
-                          : AppTheme.surface,
+                      color: isMe ? AppTheme.lightYellow : AppTheme.cardWhite,
                       borderRadius: BorderRadius.circular(14),
                       border: Border.all(
-                        color: isMe
-                            ? AppTheme.primary.withAlpha(120)
-                            : AppTheme.border,
+                        color: isMe ? AppTheme.goldenYellow : AppTheme.softBorder,
+                        width: isMe ? 1.5 : 1,
                       ),
                     ),
                     child: Row(
@@ -569,18 +632,12 @@ class _LobbyScreenState extends ConsumerState<LobbyScreen> {
                         CircleAvatar(
                           radius: 16,
                           backgroundColor: p.connected
-                              ? AppTheme.crewColor.withAlpha(40)
-                              : Colors.grey.withAlpha(40),
+                              ? AppTheme.goldenYellow
+                              : AppTheme.softBorder,
                           child: Icon(
-                            p.isHost
-                                ? Icons.star_rounded
-                                : Icons.person_rounded,
+                            p.isHost ? Icons.star_rounded : Icons.person_rounded,
                             size: 18,
-                            color: p.connected
-                                ? (p.isHost
-                                      ? AppTheme.accent
-                                      : AppTheme.crewColor)
-                                : Colors.grey,
+                            color: AppTheme.charcoalNavy,
                           ),
                         ),
                         const SizedBox(width: 12),
@@ -594,10 +651,10 @@ class _LobbyScreenState extends ConsumerState<LobbyScreen> {
                                     p.name,
                                     style: TextStyle(
                                       fontSize: 16,
-                                      fontWeight: FontWeight.bold,
+                                      fontWeight: FontWeight.w800,
                                       color: p.connected
-                                          ? Colors.white
-                                          : AppTheme.textSecondary,
+                                          ? AppTheme.charcoalNavy
+                                          : AppTheme.mutedGrey,
                                     ),
                                   ),
                                   if (isMe) ...[
@@ -606,7 +663,8 @@ class _LobbyScreenState extends ConsumerState<LobbyScreen> {
                                       '(You)',
                                       style: TextStyle(
                                         fontSize: 12,
-                                        color: AppTheme.primaryLight,
+                                        fontWeight: FontWeight.w700,
+                                        color: AppTheme.mutedGrey,
                                       ),
                                     ),
                                   ],
@@ -618,6 +676,7 @@ class _LobbyScreenState extends ConsumerState<LobbyScreen> {
                                   style: TextStyle(
                                     fontSize: 11,
                                     color: AppTheme.impostorColor,
+                                    fontWeight: FontWeight.w700,
                                   ),
                                 ),
                             ],
@@ -625,20 +684,17 @@ class _LobbyScreenState extends ConsumerState<LobbyScreen> {
                         ),
                         if (p.isHost)
                           Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 8,
-                              vertical: 3,
-                            ),
+                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                             decoration: BoxDecoration(
-                              color: AppTheme.accent.withAlpha(30),
+                              color: AppTheme.goldenYellow,
                               borderRadius: BorderRadius.circular(8),
                             ),
                             child: const Text(
                               'HOST',
                               style: TextStyle(
                                 fontSize: 11,
-                                fontWeight: FontWeight.bold,
-                                color: AppTheme.accent,
+                                fontWeight: FontWeight.w900,
+                                color: AppTheme.charcoalNavy,
                               ),
                             ),
                           ),
@@ -657,7 +713,7 @@ class _LobbyScreenState extends ConsumerState<LobbyScreen> {
                   );
                 },
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: 18),
 
               // Bottom action bar
               if (isHost) ...[
@@ -668,22 +724,27 @@ class _LobbyScreenState extends ConsumerState<LobbyScreen> {
                       'Need at least 3 players to start game',
                       textAlign: TextAlign.center,
                       style: TextStyle(
-                        color: AppTheme.accent,
+                        color: AppTheme.impostorColor,
                         fontSize: 13,
-                        fontWeight: FontWeight.w600,
+                        fontWeight: FontWeight.w700,
                       ),
                     ),
                   ),
                 ElevatedButton(
                   onPressed: canStart ? () => client.startGame() : null,
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: canStart ? AppTheme.goldenYellow : AppTheme.softBorder,
+                    foregroundColor: AppTheme.charcoalNavy,
+                  ),
                   child: const Text('Start Game'),
                 ),
               ] else ...[
                 Container(
                   padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
-                    color: AppTheme.surface,
+                    color: AppTheme.cardWhite,
                     borderRadius: BorderRadius.circular(14),
+                    border: Border.all(color: AppTheme.softBorder),
                   ),
                   child: const Row(
                     mainAxisAlignment: MainAxisAlignment.center,
@@ -693,15 +754,15 @@ class _LobbyScreenState extends ConsumerState<LobbyScreen> {
                         height: 16,
                         child: CircularProgressIndicator(
                           strokeWidth: 2,
-                          color: AppTheme.primaryLight,
+                          valueColor: AlwaysStoppedAnimation<Color>(AppTheme.charcoalNavy),
                         ),
                       ),
                       SizedBox(width: 12),
                       Text(
                         'Waiting for host to start...',
                         style: TextStyle(
-                          color: AppTheme.textSecondary,
-                          fontWeight: FontWeight.w600,
+                          color: AppTheme.charcoalNavy,
+                          fontWeight: FontWeight.w700,
                         ),
                       ),
                     ],

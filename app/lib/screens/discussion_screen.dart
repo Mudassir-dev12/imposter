@@ -15,19 +15,39 @@ class DiscussionScreen extends ConsumerWidget {
     final client = ref.read(gameClientProvider);
 
     if (roomState == null) {
-      return const Scaffold(body: Center(child: CircularProgressIndicator()));
+      return const Scaffold(
+        backgroundColor: AppTheme.creamBackground,
+        body: Center(
+          child: CircularProgressIndicator(
+            valueColor: AlwaysStoppedAnimation<Color>(AppTheme.charcoalNavy),
+          ),
+        ),
+      );
     }
 
     return Scaffold(
+      backgroundColor: AppTheme.creamBackground,
       appBar: AppBar(
-        title: const Text('Discussion Time'),
+        title: const Text(
+          'Discussion Time',
+          style: TextStyle(
+            fontSize: 22,
+            fontWeight: FontWeight.w900,
+            color: AppTheme.charcoalNavy,
+            letterSpacing: -0.3,
+          ),
+        ),
         backgroundColor: Colors.transparent,
         elevation: 0,
         automaticallyImplyLeading: false,
+        bottom: const PreferredSize(
+          preferredSize: Size.fromHeight(1),
+          child: Divider(color: AppTheme.charcoalNavy, thickness: 1, height: 1),
+        ),
       ),
       body: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -35,14 +55,10 @@ class DiscussionScreen extends ConsumerWidget {
               Container(
                 padding: const EdgeInsets.all(20),
                 decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    colors: [AppTheme.accent.withAlpha(45), AppTheme.surface],
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                  ),
+                  color: AppTheme.cardWhite,
                   borderRadius: BorderRadius.circular(20),
                   border: Border.all(
-                    color: AppTheme.accent.withAlpha(120),
+                    color: AppTheme.goldenBorder,
                     width: 1.5,
                   ),
                 ),
@@ -51,24 +67,25 @@ class DiscussionScreen extends ConsumerWidget {
                     const Icon(
                       Icons.forum_rounded,
                       size: 40,
-                      color: AppTheme.accent,
+                      color: AppTheme.charcoalNavy,
                     ),
                     const SizedBox(height: 10),
                     const Text(
                       'Free Talk in Real Life!',
                       style: TextStyle(
                         fontSize: 20,
-                        fontWeight: FontWeight.bold,
-                        color: Colors.white,
+                        fontWeight: FontWeight.w900,
+                        color: AppTheme.charcoalNavy,
                       ),
                     ),
                     const SizedBox(height: 4),
                     const Text(
-                      'Debate who gave suspicious clues and identify the impostor.',
+                      'Debate who gave suspicious clues and identify the imposter.',
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         fontSize: 13,
-                        color: AppTheme.textSecondary,
+                        color: AppTheme.mutedGrey,
+                        fontWeight: FontWeight.w500,
                       ),
                     ),
                     const SizedBox(height: 16),
@@ -86,9 +103,9 @@ class DiscussionScreen extends ConsumerWidget {
                 'ALL CLUES SUBMITTED',
                 style: TextStyle(
                   fontSize: 12,
-                  fontWeight: FontWeight.bold,
+                  fontWeight: FontWeight.w900,
                   letterSpacing: 1.2,
-                  color: AppTheme.textSecondary,
+                  color: AppTheme.charcoalNavy,
                 ),
               ),
               const SizedBox(height: 8),
@@ -112,21 +129,21 @@ class DiscussionScreen extends ConsumerWidget {
                         vertical: 12,
                       ),
                       decoration: BoxDecoration(
-                        color: AppTheme.surface,
+                        color: AppTheme.cardWhite,
                         borderRadius: BorderRadius.circular(12),
-                        border: Border.all(color: AppTheme.border),
+                        border: Border.all(color: AppTheme.softBorder),
                       ),
                       child: Row(
                         children: [
                           CircleAvatar(
                             radius: 12,
-                            backgroundColor: AppTheme.primary.withAlpha(50),
+                            backgroundColor: AppTheme.goldenYellow,
                             child: Text(
                               'R${c.roundIndex}',
                               style: const TextStyle(
                                 fontSize: 10,
-                                fontWeight: FontWeight.bold,
-                                color: AppTheme.primaryLight,
+                                fontWeight: FontWeight.w900,
+                                color: AppTheme.charcoalNavy,
                               ),
                             ),
                           ),
@@ -136,8 +153,8 @@ class DiscussionScreen extends ConsumerWidget {
                               author,
                               style: const TextStyle(
                                 fontSize: 15,
-                                fontWeight: FontWeight.w600,
-                                color: Colors.white,
+                                fontWeight: FontWeight.w700,
+                                color: AppTheme.charcoalNavy,
                               ),
                             ),
                           ),
@@ -147,16 +164,16 @@ class DiscussionScreen extends ConsumerWidget {
                               vertical: 6,
                             ),
                             decoration: BoxDecoration(
-                              color: AppTheme.surfaceElevated,
+                              color: AppTheme.lightYellow,
                               borderRadius: BorderRadius.circular(8),
-                              border: Border.all(color: AppTheme.border),
+                              border: Border.all(color: AppTheme.goldenBorder),
                             ),
                             child: Text(
                               c.word,
                               style: const TextStyle(
                                 fontSize: 16,
-                                fontWeight: FontWeight.bold,
-                                color: AppTheme.accent,
+                                fontWeight: FontWeight.w900,
+                                color: AppTheme.charcoalNavy,
                               ),
                             ),
                           ),
@@ -172,8 +189,11 @@ class DiscussionScreen extends ConsumerWidget {
                 const SizedBox(height: 12),
                 ElevatedButton.icon(
                   onPressed: () => client.skipDiscussion(),
-                  icon: const Icon(Icons.how_to_vote_rounded, size: 20),
-                  label: const Text('Skip to Voting'),
+                  icon: const Icon(Icons.how_to_vote_rounded, size: 20, color: AppTheme.charcoalNavy),
+                  label: const Text(
+                    'Skip to Voting',
+                    style: TextStyle(fontWeight: FontWeight.w900, color: AppTheme.charcoalNavy),
+                  ),
                 ),
               ],
               const SizedBox(height: 8),

@@ -201,14 +201,17 @@ class HostService with WidgetsBindingObserver {
             'EMBEDDED_CONTROL_PORT': '$controlPort',
             'EMBEDDED_CONTROL_TOKEN': token,
           },
-        ).catchError((err) {
+        ).then((res) {
+          if (res != null && res.isNotEmpty) {
+            debugPrint('SeriousPython supervisor returned: $res');
+          }
+        }).catchError((err) {
           debugPrint('SeriousPython supervisor error: $err');
-          return err.toString();
         });
       }
 
       // Poll until supervisor control port is listening
-      await _waitForPort(port: controlPort, label: 'Control channel', timeoutSeconds: 15);
+      await _waitForPort(port: controlPort, label: 'Control channel', timeoutSeconds: 25);
       _controlClient = HostControlClient(port: controlPort, token: token);
     } finally {
       _isSupervisorStarting = false;

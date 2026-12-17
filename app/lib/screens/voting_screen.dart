@@ -29,7 +29,14 @@ class _VotingScreenState extends ConsumerState<VotingScreen> {
     final roomState = ref.watch(roomStateProvider).value;
 
     if (roomState == null) {
-      return const Scaffold(body: Center(child: CircularProgressIndicator()));
+      return const Scaffold(
+        backgroundColor: AppTheme.creamBackground,
+        body: Center(
+          child: CircularProgressIndicator(
+            valueColor: AlwaysStoppedAnimation<Color>(AppTheme.charcoalNavy),
+          ),
+        ),
+      );
     }
 
     final myId = roomState.myId;
@@ -37,15 +44,28 @@ class _VotingScreenState extends ConsumerState<VotingScreen> {
     final prog = roomState.voteProgress;
 
     return Scaffold(
+      backgroundColor: AppTheme.creamBackground,
       appBar: AppBar(
-        title: const Text('Cast Your Secret Ballot'),
+        title: const Text(
+          'Cast Your Vote',
+          style: TextStyle(
+            fontSize: 22,
+            fontWeight: FontWeight.w900,
+            color: AppTheme.charcoalNavy,
+            letterSpacing: -0.3,
+          ),
+        ),
         backgroundColor: Colors.transparent,
         elevation: 0,
         automaticallyImplyLeading: false,
+        bottom: const PreferredSize(
+          preferredSize: Size.fromHeight(1),
+          child: Divider(color: AppTheme.charcoalNavy, thickness: 1, height: 1),
+        ),
       ),
       body: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -53,15 +73,15 @@ class _VotingScreenState extends ConsumerState<VotingScreen> {
               Container(
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
-                  color: AppTheme.surfaceElevated,
+                  color: AppTheme.cardWhite,
                   borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: AppTheme.border),
+                  border: Border.all(color: AppTheme.goldenBorder, width: 1.5),
                 ),
                 child: Row(
                   children: [
                     const Icon(
                       Icons.how_to_vote_rounded,
-                      color: AppTheme.primaryLight,
+                      color: AppTheme.charcoalNavy,
                       size: 24,
                     ),
                     const SizedBox(width: 12),
@@ -72,18 +92,18 @@ class _VotingScreenState extends ConsumerState<VotingScreen> {
                           const Text(
                             'VOTING IN PROGRESS',
                             style: TextStyle(
-                              fontSize: 12,
-                              fontWeight: FontWeight.bold,
+                              fontSize: 11,
+                              fontWeight: FontWeight.w900,
                               letterSpacing: 1.2,
-                              color: AppTheme.textSecondary,
+                              color: AppTheme.mutedGrey,
                             ),
                           ),
                           Text(
                             '${prog.votedCount} of ${prog.total} Votes Cast',
                             style: const TextStyle(
                               fontSize: 16,
-                              fontWeight: FontWeight.bold,
-                              color: Colors.white,
+                              fontWeight: FontWeight.w900,
+                              color: AppTheme.charcoalNavy,
                             ),
                           ),
                         ],
@@ -96,15 +116,15 @@ class _VotingScreenState extends ConsumerState<VotingScreen> {
                   ],
                 ),
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: 18),
 
               const Text(
                 'SELECT SUSPECT TO EJECT',
                 style: TextStyle(
                   fontSize: 12,
-                  fontWeight: FontWeight.bold,
+                  fontWeight: FontWeight.w900,
                   letterSpacing: 1.2,
-                  color: AppTheme.textSecondary,
+                  color: AppTheme.charcoalNavy,
                 ),
               ),
               const SizedBox(height: 8),
@@ -128,13 +148,13 @@ class _VotingScreenState extends ConsumerState<VotingScreen> {
                         ),
                         decoration: BoxDecoration(
                           color: isSelected
-                              ? AppTheme.impostorColor.withAlpha(40)
-                              : AppTheme.surface,
+                              ? AppTheme.goldenYellow.withOpacity(0.3)
+                              : AppTheme.cardWhite,
                           borderRadius: BorderRadius.circular(16),
                           border: Border.all(
                             color: isSelected
-                                ? AppTheme.impostorColor
-                                : AppTheme.border,
+                                ? AppTheme.goldenYellow
+                                : AppTheme.softBorder,
                             width: isSelected ? 2 : 1,
                           ),
                         ),
@@ -143,13 +163,11 @@ class _VotingScreenState extends ConsumerState<VotingScreen> {
                             CircleAvatar(
                               radius: 18,
                               backgroundColor: isSelected
-                                  ? AppTheme.impostorColor.withAlpha(60)
-                                  : AppTheme.primary.withAlpha(40),
-                              child: Icon(
+                                  ? AppTheme.goldenYellow
+                                  : AppTheme.lightYellow,
+                              child: const Icon(
                                 Icons.person_rounded,
-                                color: isSelected
-                                    ? AppTheme.impostorColor
-                                    : AppTheme.primaryLight,
+                                color: AppTheme.charcoalNavy,
                                 size: 20,
                               ),
                             ),
@@ -157,19 +175,17 @@ class _VotingScreenState extends ConsumerState<VotingScreen> {
                             Expanded(
                               child: Text(
                                 p.name,
-                                style: TextStyle(
+                                style: const TextStyle(
                                   fontSize: 17,
-                                  fontWeight: FontWeight.bold,
-                                  color: isSelected
-                                      ? AppTheme.impostorColor
-                                      : Colors.white,
+                                  fontWeight: FontWeight.w800,
+                                  color: AppTheme.charcoalNavy,
                                 ),
                               ),
                             ),
                             if (isSelected)
                               const Icon(
                                 Icons.check_circle_rounded,
-                                color: AppTheme.impostorColor,
+                                color: AppTheme.charcoalNavy,
                                 size: 24,
                               ),
                           ],
@@ -180,32 +196,30 @@ class _VotingScreenState extends ConsumerState<VotingScreen> {
                 ),
               ),
 
-              const SizedBox(height: 8),
+              const SizedBox(height: 12),
 
               // Abstain Option
               OutlinedButton.icon(
                 style: OutlinedButton.styleFrom(
                   side: BorderSide(
-                    color: _abstained ? AppTheme.accent : AppTheme.border,
-                    width: _abstained ? 2 : 1,
+                    color: _abstained ? AppTheme.charcoalNavy : AppTheme.softBorder,
+                    width: _abstained ? 2 : 1.5,
                   ),
                   backgroundColor: _abstained
-                      ? AppTheme.accent.withAlpha(30)
-                      : null,
+                      ? AppTheme.goldenYellow
+                      : AppTheme.cardWhite,
                 ),
                 onPressed: () => _handleVote(null),
-                icon: Icon(
+                icon: const Icon(
                   Icons.do_not_disturb_on_total_silence_rounded,
-                  color: _abstained ? AppTheme.accent : AppTheme.textSecondary,
+                  color: AppTheme.charcoalNavy,
                   size: 20,
                 ),
-                label: Text(
+                label: const Text(
                   'Abstain from Voting',
                   style: TextStyle(
-                    color: _abstained
-                        ? AppTheme.accent
-                        : AppTheme.textSecondary,
-                    fontWeight: FontWeight.bold,
+                    color: AppTheme.charcoalNavy,
+                    fontWeight: FontWeight.w800,
                   ),
                 ),
               ),

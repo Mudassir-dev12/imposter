@@ -24,6 +24,7 @@ class Role(str, Enum):
     IMPOSTOR = "IMPOSTOR"
 
 
+
 class Outcome(str, Enum):
     """Round resolution outcome."""
     CREW_WIN = "CREW_WIN"
@@ -53,6 +54,7 @@ class GameSettings:
     voting_timer_seconds: int = 60
     role_reveal_timer_seconds: int = 45
     spoken_clues: bool = False
+    troll_mode: bool = False
 
     def validate(self, player_count: int) -> None:
         """Validate settings against room rules."""
@@ -82,6 +84,7 @@ class GameSettings:
             "voting_timer_seconds": self.voting_timer_seconds,
             "role_reveal_timer_seconds": self.role_reveal_timer_seconds,
             "spoken_clues": self.spoken_clues,
+            "troll_mode": self.troll_mode,
         }
 
 
@@ -151,6 +154,7 @@ class RoundResult:
     scores: Dict[str, int]
     impostor_guess: Optional[str] = None
     guess_correct: Optional[bool] = None
+    is_troll_round: bool = False
 
     def to_dict(self) -> Dict[str, Any]:
         return {
@@ -166,4 +170,5 @@ class RoundResult:
             "scores": self.scores,
             "impostor_guess": self.impostor_guess,
             "guess_correct": self.guess_correct,
+            "is_troll_round": self.is_troll_round,
         }

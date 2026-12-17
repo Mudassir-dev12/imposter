@@ -39,21 +39,49 @@ class NetworkIpHelper {
     return false;
   }
 
+  /// Checks whether two IPv4 addresses are on the same /24 subnet (e.g. 192.168.0.x vs 192.168.1.x).
+  static bool areSameSubnet(String ip1, String ip2) {
+    final p1 = ip1.trim().split('.');
+    final p2 = ip2.trim().split('.');
+    if (p1.length != 4 || p2.length != 4) return false;
+    return p1[0] == p2[0] && p1[1] == p2[1] && p1[2] == p2[2];
+  }
+
   /// Pure selection function that picks the best private IPv4 from interface list.
-  /// Prefers interfaces with names matching Wi-Fi or Access Point / Hotspot keywords
-  /// (e.g. wlan, ap, wifi, swlan, softap), falling back to other private IPv4 interfaces.
+  /// Strictly prioritizes:
+  /// 1. True Wi-Fi interfaces (e.g. wlan0, wifi0), strictly excluding p2p/virtual interfaces.
+  /// 2. Mobile Hotspot AP interfaces (e.g. ap0, softap0, wlan1).
+  /// 3. Other valid LAN interfaces (e.g. eth0, en0).
   /// Returns `null` if no private IPv4 address is found.
   static String? selectHostIp(List<NetworkInterfaceInfo> interfaces) {
-    final preferredRegex = RegExp(r'(wlan|ap|wifi|swlan|softap)', caseSensitive: false);
-    final ignoreRegex = RegExp(r'(dummy|rmnet|tun|p2p|docker|vbox)', caseSensitive: false);
+    final ips = getAllHostIps(interfaces);
+    return ips.isNotEmpty ? ips.first : null;
+  }
 
-    String? preferredIp;
-    String? fallbackIp;
+  /// Returns all detected private IPv4 addresses from the interface list, ordered by priority:
+  /// 1. Wi-Fi client interfaces (wlan0, wifi0)
+  /// 2. Hotspot AP interfaces (ap0, softap0)
+  /// 3. Other private LAN interfaces (eth0, en0)
+  static List<String> getAllHostIps(List<NetworkInterfaceInfo> interfaces) {
+    final ignoreRegex = RegExp(
+      r'(dummy|rmnet|ccmni|tun|tap|p2p|docker|vbox|virbr|bridge)',
+      caseSensitive: false,
+    );
+    final wifiRegex = RegExp(r'^(wlan\d*|wifi\d*|tiwlan\d*)$', caseSensitive: false);
+    final hotspotRegex = RegExp(r'(ap\d*|softap\d*|swlan\d*)', caseSensitive: false);
+
+    final wifiIps = <String>[];
+    final hotspotIps = <String>[];
+    final fallbackIps = <String>[];
 
     for (final iface in interfaces) {
-      final name = iface.name.toLowerCase();
-      final isPreferred = preferredRegex.hasMatch(name);
-      final isIgnored = ignoreRegex.hasMatch(name);
+      final name = iface.name.toLowerCase().trim();
+      if (ignoreRegex.hasMatch(name)) {
+        continue;
+      }
+
+      final isWifi = wifiRegex.hasMatch(name) && !name.contains('p2p') && !name.contains('ap');
+      final isHotspot = hotspotRegex.hasMatch(name) || (name.startsWith('wlan') && name != 'wlan0');
 
       for (final rawAddr in iface.addresses) {
         final addr = rawAddr.trim();
@@ -62,16 +90,24 @@ class NetworkIpHelper {
         }
 
         if (isPrivateIPv4(addr)) {
-          if (isPreferred && preferredIp == null) {
-            preferredIp = addr;
-          } else if (!isIgnored && fallbackIp == null) {
-            fallbackIp = addr;
+          if (isWifi) {
+            if (!wifiIps.contains(addr)) wifiIps.add(addr);
+          } else if (isHotspot) {
+            if (!hotspotIps.contains(addr)) hotspotIps.add(addr);
+          } else {
+            if (!fallbackIps.contains(addr)) fallbackIps.add(addr);
           }
         }
       }
     }
 
-    return preferredIp ?? fallbackIp;
+    final result = <String>[];
+    for (final ip in [...wifiIps, ...hotspotIps, ...fallbackIps]) {
+      if (!result.contains(ip)) {
+        result.add(ip);
+      }
+    }
+    return result;
   }
 
   /// Resolves the device's host IP for local multiplayer:
@@ -107,5 +143,39 @@ class NetworkIpHelper {
     } catch (_) {
       return null;
     }
+  }
+
+  /// Resolves all available private IPv4s on this device.
+  static Future<List<String>> resolveAllHostIps({NetworkInfo? networkInfo}) async {
+    final result = <String>[];
+    final info = networkInfo ?? NetworkInfo();
+
+    try {
+      final wifiIp = await info.getWifiIP();
+      if (wifiIp != null && isPrivateIPv4(wifiIp)) {
+        result.add(wifiIp.trim());
+      }
+    } catch (_) {}
+
+    try {
+      final interfaces = await NetworkInterface.list(
+        includeLoopback: false,
+        type: InternetAddressType.IPv4,
+      );
+      final infos = interfaces.map((i) {
+        return NetworkInterfaceInfo(
+          name: i.name,
+          addresses: i.addresses.map((a) => a.address).toList(),
+        );
+      }).toList();
+
+      for (final ip in getAllHostIps(infos)) {
+        if (!result.contains(ip)) {
+          result.add(ip);
+        }
+      }
+    } catch (_) {}
+
+    return result;
   }
 }

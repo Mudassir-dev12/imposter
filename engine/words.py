@@ -33,22 +33,82 @@ class WordRepository:
             raise KeyError(f"Category '{category}' not found.")
         return list(self._categories[cat_match])
 
+    _ALIASES: Dict[str, str] = {
+        "food": "Food & Drink",
+        "drink": "Food & Drink",
+        "drinks": "Food & Drink",
+        "foods & drinks": "Food & Drink",
+        "sports": "Sports & Games",
+        "games": "Sports & Games",
+        "countries": "Countries & Cities",
+        "cities": "Countries & Cities",
+        "places": "Countries & Cities",
+        "objects": "Household Objects",
+        "household objects": "Household Objects",
+        "everyday objects": "Household Objects",
+        "vehicles": "Vehicles & Transport",
+        "transport": "Vehicles & Transport",
+        "nature": "Nature & Geography",
+        "geography": "Nature & Geography",
+        "music": "Musical Instruments",
+        "instruments": "Musical Instruments",
+        "musical instruments": "Musical Instruments",
+        "technology": "Science & Technology",
+        "tech": "Science & Technology",
+        "science": "Science & Technology",
+        "science & technology": "Science & Technology",
+        "movies": "Movies & Fiction",
+        "fiction": "Movies & Fiction",
+        "clothing": "Clothing & Fashion",
+        "clothes": "Clothing & Fashion",
+        "fashion": "Clothing & Fashion",
+        "famous people": "Famous People",
+        "people": "Famous People",
+        "brands": "Brands & Logos",
+        "logos": "Brands & Logos",
+        "brands & logos": "Brands & Logos",
+        "colors": "Colors & Shapes",
+        "shapes": "Colors & Shapes",
+        "colors & shapes": "Colors & Shapes",
+    }
+
     def _find_category_key(self, category_name: str) -> Optional[str]:
-        """Case-insensitive category name resolver."""
+        """Case-insensitive and alias-aware category name resolver."""
         target = category_name.strip().lower()
+        if not target:
+            return None
+
+        # 1. Exact case-insensitive match
         for k in self._categories.keys():
             if k.lower() == target:
                 return k
+
+        # 2. Alias match
+        if target in self._ALIASES:
+            alias_target = self._ALIASES[target]
+            for k in self._categories.keys():
+                if k.lower() == alias_target.lower():
+                    return k
+
+        # 3. Substring / partial match
+        for k in self._categories.keys():
+            k_low = k.lower()
+            if target in k_low or k_low in target:
+                return k
+
         return None
 
     def pick_word(
         self,
         category: Optional[str] = None,
         rng: Optional[random.Random] = None,
+        allow_fallback: bool = False,
     ) -> Tuple[str, str]:
         """Pick a secret word and return (category, word).
 
         If category is None or "random", picks an available category uniformly.
+        If category is not found and allow_fallback is True, picks an available category uniformly.
+        Otherwise raises KeyError.
         Accepts an optional random.Random instance for deterministic test runs.
         """
         rand = rng if rng is not None else random
@@ -58,8 +118,12 @@ class WordRepository:
         else:
             cat_match = self._find_category_key(category)
             if not cat_match:
-                raise KeyError(f"Category '{category}' not found.")
-            chosen_cat_key = cat_match
+                if allow_fallback:
+                    chosen_cat_key = rand.choice(self.get_categories())
+                else:
+                    raise KeyError(f"Category '{category}' not found.")
+            else:
+                chosen_cat_key = cat_match
 
         words = self._categories[chosen_cat_key]
         if not words:

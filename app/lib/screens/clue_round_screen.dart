@@ -43,7 +43,14 @@ class _ClueRoundScreenState extends ConsumerState<ClueRoundScreen> {
     final roomState = ref.watch(roomStateProvider).value;
 
     if (roomState == null) {
-      return const Scaffold(body: Center(child: CircularProgressIndicator()));
+      return const Scaffold(
+        backgroundColor: AppTheme.creamBackground,
+        body: Center(
+          child: CircularProgressIndicator(
+            valueColor: AlwaysStoppedAnimation<Color>(AppTheme.charcoalNavy),
+          ),
+        ),
+      );
     }
 
     final isMyTurn = roomState.isMyTurn;
@@ -55,17 +62,28 @@ class _ClueRoundScreenState extends ConsumerState<ClueRoundScreen> {
         .name;
 
     return Scaffold(
+      backgroundColor: AppTheme.creamBackground,
       appBar: AppBar(
         title: Text(
           'Clue Round ${roomState.roundIndex} of ${roomState.settings.clueRounds}',
+          style: const TextStyle(
+            fontSize: 22,
+            fontWeight: FontWeight.w900,
+            color: AppTheme.charcoalNavy,
+            letterSpacing: -0.3,
+          ),
         ),
         backgroundColor: Colors.transparent,
         elevation: 0,
         automaticallyImplyLeading: false,
+        bottom: const PreferredSize(
+          preferredSize: Size.fromHeight(1),
+          child: Divider(color: AppTheme.charcoalNavy, thickness: 1, height: 1),
+        ),
       ),
       body: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -77,12 +95,12 @@ class _ClueRoundScreenState extends ConsumerState<ClueRoundScreen> {
                 ),
                 decoration: BoxDecoration(
                   color: isMyTurn
-                      ? AppTheme.accent.withAlpha(35)
-                      : AppTheme.surface,
+                      ? AppTheme.lightYellow
+                      : AppTheme.cardWhite,
                   borderRadius: BorderRadius.circular(16),
                   border: Border.all(
-                    color: isMyTurn ? AppTheme.accent : AppTheme.border,
-                    width: isMyTurn ? 2 : 1,
+                    color: isMyTurn ? AppTheme.goldenYellow : AppTheme.softBorder,
+                    width: isMyTurn ? 2 : 1.5,
                   ),
                 ),
                 child: Row(
@@ -91,9 +109,7 @@ class _ClueRoundScreenState extends ConsumerState<ClueRoundScreen> {
                       isMyTurn
                           ? Icons.stars_rounded
                           : Icons.hourglass_top_rounded,
-                      color: isMyTurn
-                          ? AppTheme.accent
-                          : AppTheme.textSecondary,
+                      color: AppTheme.charcoalNavy,
                       size: 28,
                     ),
                     const SizedBox(width: 12),
@@ -105,10 +121,10 @@ class _ClueRoundScreenState extends ConsumerState<ClueRoundScreen> {
                             isMyTurn
                                 ? "IT'S YOUR TURN!"
                                 : "$activePlayerName's Turn",
-                            style: TextStyle(
+                            style: const TextStyle(
                               fontSize: 16,
                               fontWeight: FontWeight.w900,
-                              color: isMyTurn ? AppTheme.accent : Colors.white,
+                              color: AppTheme.charcoalNavy,
                             ),
                           ),
                           Text(
@@ -117,7 +133,8 @@ class _ClueRoundScreenState extends ConsumerState<ClueRoundScreen> {
                                 : 'Listening for their clue...',
                             style: const TextStyle(
                               fontSize: 12,
-                              color: AppTheme.textSecondary,
+                              color: AppTheme.mutedGrey,
+                              fontWeight: FontWeight.w500,
                             ),
                           ),
                         ],
@@ -130,16 +147,16 @@ class _ClueRoundScreenState extends ConsumerState<ClueRoundScreen> {
                   ],
                 ),
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: 18),
 
               // Clues list title
               const Text(
                 'CLUES SUBMITTED',
                 style: TextStyle(
                   fontSize: 12,
-                  fontWeight: FontWeight.bold,
+                  fontWeight: FontWeight.w900,
                   letterSpacing: 1.2,
-                  color: AppTheme.textSecondary,
+                  color: AppTheme.charcoalNavy,
                 ),
               ),
               const SizedBox(height: 8),
@@ -147,12 +164,13 @@ class _ClueRoundScreenState extends ConsumerState<ClueRoundScreen> {
               // Clues feed
               Expanded(
                 child: roomState.clues.isEmpty
-                    ? Center(
+                    ? const Center(
                         child: Text(
                           'No clues yet. First player is thinking...',
                           style: TextStyle(
-                            color: AppTheme.textSecondary.withAlpha(150),
+                            color: AppTheme.mutedGrey,
                             fontSize: 14,
+                            fontWeight: FontWeight.w500,
                           ),
                         ),
                       )
@@ -174,23 +192,21 @@ class _ClueRoundScreenState extends ConsumerState<ClueRoundScreen> {
                               vertical: 12,
                             ),
                             decoration: BoxDecoration(
-                              color: AppTheme.surface,
+                              color: AppTheme.cardWhite,
                               borderRadius: BorderRadius.circular(12),
-                              border: Border.all(color: AppTheme.border),
+                              border: Border.all(color: AppTheme.softBorder),
                             ),
                             child: Row(
                               children: [
                                 CircleAvatar(
                                   radius: 12,
-                                  backgroundColor: AppTheme.primary.withAlpha(
-                                    50,
-                                  ),
+                                  backgroundColor: AppTheme.goldenYellow,
                                   child: Text(
                                     '${c.roundIndex}',
                                     style: const TextStyle(
                                       fontSize: 11,
-                                      fontWeight: FontWeight.bold,
-                                      color: AppTheme.primaryLight,
+                                      fontWeight: FontWeight.w900,
+                                      color: AppTheme.charcoalNavy,
                                     ),
                                   ),
                                 ),
@@ -200,7 +216,8 @@ class _ClueRoundScreenState extends ConsumerState<ClueRoundScreen> {
                                     author,
                                     style: const TextStyle(
                                       fontSize: 14,
-                                      color: AppTheme.textSecondary,
+                                      fontWeight: FontWeight.w600,
+                                      color: AppTheme.charcoalNavy,
                                     ),
                                   ),
                                 ),
@@ -210,15 +227,16 @@ class _ClueRoundScreenState extends ConsumerState<ClueRoundScreen> {
                                     vertical: 4,
                                   ),
                                   decoration: BoxDecoration(
-                                    color: AppTheme.surfaceElevated,
+                                    color: AppTheme.lightYellow,
                                     borderRadius: BorderRadius.circular(8),
+                                    border: Border.all(color: AppTheme.goldenBorder),
                                   ),
                                   child: Text(
                                     c.word,
                                     style: const TextStyle(
                                       fontSize: 16,
-                                      fontWeight: FontWeight.bold,
-                                      color: Colors.white,
+                                      fontWeight: FontWeight.w900,
+                                      color: AppTheme.charcoalNavy,
                                     ),
                                   ),
                                 ),
@@ -230,14 +248,14 @@ class _ClueRoundScreenState extends ConsumerState<ClueRoundScreen> {
               ),
               const SizedBox(height: 12),
 
-              // Clue submission box (active only when it's my turn)
+              // Clue submission box
               if (isMyTurn) ...[
                 Container(
-                  padding: const EdgeInsets.all(12),
+                  padding: const EdgeInsets.all(8),
                   decoration: BoxDecoration(
-                    color: AppTheme.surfaceElevated,
+                    color: AppTheme.cardWhite,
                     borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: AppTheme.accent),
+                    border: Border.all(color: AppTheme.darkBorder, width: 1.5),
                   ),
                   child: Row(
                     children: [
@@ -247,12 +265,20 @@ class _ClueRoundScreenState extends ConsumerState<ClueRoundScreen> {
                           maxLength: 20,
                           autofocus: true,
                           textCapitalization: TextCapitalization.words,
+                          style: const TextStyle(
+                            color: AppTheme.charcoalNavy,
+                            fontWeight: FontWeight.w700,
+                            fontSize: 16,
+                          ),
                           decoration: const InputDecoration(
                             hintText: 'Enter 1-word clue (no spaces)',
                             counterText: '',
                             border: InputBorder.none,
+                            enabledBorder: InputBorder.none,
+                            focusedBorder: InputBorder.none,
                             contentPadding: EdgeInsets.symmetric(
-                              horizontal: 12,
+                              horizontal: 14,
+                              vertical: 12,
                             ),
                           ),
                           onSubmitted: (_) => _handleSubmitClue(),
@@ -261,11 +287,11 @@ class _ClueRoundScreenState extends ConsumerState<ClueRoundScreen> {
                       const SizedBox(width: 8),
                       IconButton.filled(
                         style: IconButton.styleFrom(
-                          backgroundColor: AppTheme.accent,
+                          backgroundColor: AppTheme.goldenYellow,
                         ),
                         icon: const Icon(
                           Icons.send_rounded,
-                          color: Colors.black,
+                          color: AppTheme.charcoalNavy,
                         ),
                         onPressed: _handleSubmitClue,
                       ),
@@ -276,15 +302,17 @@ class _ClueRoundScreenState extends ConsumerState<ClueRoundScreen> {
                 Container(
                   padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
-                    color: AppTheme.surface,
+                    color: AppTheme.cardWhite,
                     borderRadius: BorderRadius.circular(14),
+                    border: Border.all(color: AppTheme.softBorder),
                   ),
                   child: Text(
                     'Waiting for $activePlayerName to give their clue...',
                     textAlign: TextAlign.center,
                     style: const TextStyle(
-                      color: AppTheme.textSecondary,
+                      color: AppTheme.mutedGrey,
                       fontStyle: FontStyle.italic,
+                      fontWeight: FontWeight.w500,
                     ),
                   ),
                 ),

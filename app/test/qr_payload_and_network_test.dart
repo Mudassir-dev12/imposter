@@ -169,6 +169,29 @@ void main() {
       expect(selected, '192.168.43.1');
     });
 
+    test('selectHostIp ignores p2p and selects true wlan interface', () {
+      final fakeInterfaces = [
+        const NetworkInterfaceInfo(
+          name: 'p2p-wlan0-0',
+          addresses: ['192.168.49.1'],
+        ),
+        const NetworkInterfaceInfo(
+          name: 'wlan0',
+          addresses: ['192.168.0.105'],
+        ),
+      ];
+
+      final selected = NetworkIpHelper.selectHostIp(fakeInterfaces);
+      expect(selected, '192.168.0.105');
+    });
+
+    test('areSameSubnet accurately detects same /24 subnet', () {
+      expect(NetworkIpHelper.areSameSubnet('192.168.0.105', '192.168.0.22'), isTrue);
+      expect(NetworkIpHelper.areSameSubnet('192.168.1.112', '192.168.0.105'), isFalse);
+      expect(NetworkIpHelper.areSameSubnet('10.0.0.5', '10.0.1.5'), isFalse);
+      expect(NetworkIpHelper.areSameSubnet('10.0.0.5', '10.0.0.99'), isTrue);
+    });
+
     test('selectHostIp selects Wi-Fi IP on connected device (wlan0)', () {
       final fakeInterfaces = [
         const NetworkInterfaceInfo(

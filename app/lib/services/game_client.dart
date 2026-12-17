@@ -102,8 +102,13 @@ class GameClient {
       final uri = Uri.parse(rawAddress);
       _channel = _channelFactory(uri);
 
-      // Await connection handshake
-      await _channel!.ready;
+      // Await connection handshake with a responsive 8-second timeout
+      await _channel!.ready.timeout(
+        const Duration(seconds: 8),
+        onTimeout: () {
+          throw TimeoutException('Connection to $rawAddress timed out after 8 seconds.');
+        },
+      );
 
       _channelSub = _channel!.stream.listen(
         _onMessage,

@@ -25,6 +25,7 @@ class _PassAndPlayGameScreenState extends State<PassAndPlayGameScreen>
   Timer? _countdownTimer;
   int _remainingSeconds = 0;
   bool _isCardHeld = false;
+  bool _isRestarting = false;
 
   @override
   void initState() {
@@ -37,7 +38,6 @@ class _PassAndPlayGameScreenState extends State<PassAndPlayGameScreen>
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state != AppLifecycleState.resumed) {
-      // Hide any private content immediately if app leaves foreground
       widget.controller.lockPrivateContent();
     }
   }
@@ -45,7 +45,6 @@ class _PassAndPlayGameScreenState extends State<PassAndPlayGameScreen>
   @override
   void didChangeMetrics() {
     super.didChangeMetrics();
-    // Safety lock on orientation or window size change
     widget.controller.lockPrivateContent();
   }
 
@@ -81,25 +80,35 @@ class _PassAndPlayGameScreenState extends State<PassAndPlayGameScreen>
     final shouldExit = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: AppTheme.surfaceElevated,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: const Text('Leave Game?', style: TextStyle(color: Colors.white)),
+        backgroundColor: AppTheme.cardWhite,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(20),
+          side: const BorderSide(color: AppTheme.goldenBorder, width: 1.5),
+        ),
+        title: const Text(
+          'Leave Game?',
+          style: TextStyle(
+            color: AppTheme.charcoalNavy,
+            fontWeight: FontWeight.w900,
+          ),
+        ),
         content: const Text(
           'Are you sure you want to end this Pass & Play session? Current game progress will be lost.',
-          style: TextStyle(color: AppTheme.textSecondary),
+          style: TextStyle(color: AppTheme.mutedGrey),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(false),
-            child: const Text('Cancel', style: TextStyle(color: AppTheme.textSecondary)),
+            child: const Text('Cancel', style: TextStyle(color: AppTheme.charcoalNavy, fontWeight: FontWeight.w700)),
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
               backgroundColor: AppTheme.impostorColor,
               foregroundColor: Colors.white,
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
             ),
             onPressed: () => Navigator.of(ctx).pop(true),
-            child: const Text('Leave Game'),
+            child: const Text('Leave Game', style: TextStyle(fontWeight: FontWeight.w800)),
           ),
         ],
       ),
@@ -127,12 +136,16 @@ class _PassAndPlayGameScreenState extends State<PassAndPlayGameScreen>
     final state = widget.controller.primaryState;
     if (state == null) {
       return const Scaffold(
-        backgroundColor: AppTheme.background,
+        backgroundColor: AppTheme.creamBackground,
         body: Center(
-          child: CircularProgressIndicator(color: AppTheme.primaryLight),
+          child: CircularProgressIndicator(
+            valueColor: AlwaysStoppedAnimation<Color>(AppTheme.charcoalNavy),
+          ),
         ),
       );
     }
+
+    final categoryDisplay = state.category ?? state.settings.category;
 
     return PopScope(
       canPop: false,
@@ -142,13 +155,21 @@ class _PassAndPlayGameScreenState extends State<PassAndPlayGameScreen>
         }
       },
       child: Scaffold(
-        backgroundColor: AppTheme.background,
+        backgroundColor: AppTheme.creamBackground,
         appBar: AppBar(
-          title: Text(_appBarTitleForPhase(state.phase)),
+          title: Text(
+            _appBarTitleForPhase(state.phase),
+            style: const TextStyle(
+              fontSize: 24,
+              fontWeight: FontWeight.w900,
+              color: AppTheme.charcoalNavy,
+              letterSpacing: -0.3,
+            ),
+          ),
           backgroundColor: Colors.transparent,
           elevation: 0,
           leading: IconButton(
-            icon: const Icon(Icons.close_rounded),
+            icon: const Icon(Icons.close_rounded, color: AppTheme.charcoalNavy),
             onPressed: _showExitConfirmationDialog,
           ),
           actions: [
@@ -156,24 +177,27 @@ class _PassAndPlayGameScreenState extends State<PassAndPlayGameScreen>
               padding: const EdgeInsets.only(right: 16),
               child: Center(
                 child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                   decoration: BoxDecoration(
-                    color: AppTheme.surfaceElevated,
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: AppTheme.border),
+                    color: AppTheme.goldenYellow,
+                    borderRadius: BorderRadius.circular(10),
                   ),
                   child: Text(
-                    state.category ?? state.settings.category,
+                    categoryDisplay,
                     style: const TextStyle(
                       fontSize: 12,
-                      fontWeight: FontWeight.w600,
-                      color: AppTheme.primaryLight,
+                      fontWeight: FontWeight.w800,
+                      color: AppTheme.charcoalNavy,
                     ),
                   ),
                 ),
               ),
             ),
           ],
+          bottom: const PreferredSize(
+            preferredSize: Size.fromHeight(1),
+            child: Divider(color: AppTheme.charcoalNavy, thickness: 1, height: 1),
+          ),
         ),
         body: SafeArea(
           child: _buildPhaseContent(state),
@@ -193,7 +217,7 @@ class _PassAndPlayGameScreenState extends State<PassAndPlayGameScreen>
       case 'VOTING':
         return 'Voting';
       case 'IMPOSTOR_GUESS':
-        return 'Impostor Steal';
+        return 'Imposter Steal';
       case 'RESULT':
       case 'ROUND_END':
       case 'GAME_OVER':
@@ -219,13 +243,33 @@ class _PassAndPlayGameScreenState extends State<PassAndPlayGameScreen>
       case 'ROUND_END':
       case 'GAME_OVER':
         return _buildResultPhase(state);
+      case 'LOBBY':
+        return const Center(
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              CircularProgressIndicator(
+                valueColor: AlwaysStoppedAnimation<Color>(AppTheme.charcoalNavy),
+              ),
+              SizedBox(height: 16),
+              Text(
+                'Starting new round...',
+                style: TextStyle(
+                  color: AppTheme.charcoalNavy,
+                  fontWeight: FontWeight.w700,
+                  fontSize: 16,
+                ),
+              ),
+            ],
+          ),
+        );
       default:
         return const Center(child: Text('Preparing game...'));
     }
   }
 
   // =========================================================================
-  // 1. Role Reveal (Private)
+  // 1. Role Reveal (Matches Screenshot 3)
   // =========================================================================
   Widget _buildRoleRevealPhase() {
     if (!widget.controller.isPrivateContentRevealed) {
@@ -244,20 +288,31 @@ class _PassAndPlayGameScreenState extends State<PassAndPlayGameScreen>
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
             widget.controller.activePrivatePlayerName,
-            style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: Colors.white),
+            textAlign: TextAlign.center,
+            style: const TextStyle(
+              fontSize: 32,
+              fontWeight: FontWeight.w900,
+              color: AppTheme.charcoalNavy,
+              letterSpacing: -0.5,
+            ),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 6),
           const Text(
             'Hold the card below to reveal your secret identity.',
-            style: TextStyle(color: AppTheme.textSecondary, fontSize: 14),
+            style: TextStyle(
+              color: AppTheme.mutedGrey,
+              fontSize: 14,
+              fontWeight: FontWeight.w500,
+            ),
             textAlign: TextAlign.center,
           ),
-          const SizedBox(height: 28),
+          const SizedBox(height: 20),
 
-          // Hold-to-Reveal Card
+          // Hold-to-Reveal Card (Screenshot 3)
           Expanded(
             child: GestureDetector(
               onTapDown: (_) => setState(() => _isCardHeld = true),
@@ -268,24 +323,22 @@ class _PassAndPlayGameScreenState extends State<PassAndPlayGameScreen>
                 width: double.infinity,
                 decoration: BoxDecoration(
                   color: _isCardHeld
-                      ? (isImpostor ? AppTheme.impostorColor.withAlpha(40) : AppTheme.crewColor.withAlpha(40))
-                      : AppTheme.surfaceElevated,
-                  borderRadius: BorderRadius.circular(24),
+                      ? (isImpostor ? AppTheme.impostorBackground : AppTheme.crewBackground)
+                      : AppTheme.cardWhite,
+                  borderRadius: BorderRadius.circular(20),
                   border: Border.all(
                     color: _isCardHeld
                         ? (isImpostor ? AppTheme.impostorColor : AppTheme.crewColor)
-                        : AppTheme.border,
-                    width: 2,
+                        : AppTheme.goldenBorder,
+                    width: _isCardHeld ? 2 : 1.5,
                   ),
-                  boxShadow: _isCardHeld
-                      ? [
-                          BoxShadow(
-                            color: (isImpostor ? AppTheme.impostorColor : AppTheme.crewColor).withAlpha(80),
-                            blurRadius: 24,
-                            spreadRadius: 2,
-                          ),
-                        ]
-                      : null,
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withOpacity(0.04),
+                      blurRadius: 10,
+                      offset: const Offset(0, 3),
+                    ),
+                  ],
                 ),
                 child: Center(
                   child: _isCardHeld
@@ -293,16 +346,16 @@ class _PassAndPlayGameScreenState extends State<PassAndPlayGameScreen>
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
                             Icon(
-                              isImpostor ? Icons.warning_amber_rounded : Icons.verified_user_rounded,
+                              isImpostor ? Icons.visibility_off_rounded : Icons.shield_rounded,
                               size: 72,
                               color: isImpostor ? AppTheme.impostorColor : AppTheme.crewColor,
                             ),
                             const SizedBox(height: 16),
                             Text(
-                              isImpostor ? 'YOU ARE THE IMPOSTOR' : 'YOU ARE A CREWMATE',
+                              isImpostor ? 'YOU ARE THE IMPOSTOR' : 'YOU ARE CREW',
                               style: TextStyle(
-                                fontSize: 20,
-                                fontWeight: FontWeight.bold,
+                                fontSize: 22,
+                                fontWeight: FontWeight.w900,
                                 color: isImpostor ? AppTheme.impostorColor : AppTheme.crewColor,
                                 letterSpacing: 1,
                               ),
@@ -310,45 +363,76 @@ class _PassAndPlayGameScreenState extends State<PassAndPlayGameScreen>
                             const SizedBox(height: 16),
                             Text(
                               'Category: $category',
-                              style: const TextStyle(fontSize: 16, color: Colors.white70),
+                              style: const TextStyle(
+                                fontSize: 16,
+                                color: AppTheme.charcoalNavy,
+                                fontWeight: FontWeight.w700,
+                              ),
                             ),
-                            const SizedBox(height: 8),
+                            const SizedBox(height: 12),
                             if (!isImpostor)
                               Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+                                padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
                                 decoration: BoxDecoration(
-                                  color: AppTheme.crewColor.withAlpha(60),
-                                  borderRadius: BorderRadius.circular(12),
+                                  color: AppTheme.goldenYellow,
+                                  borderRadius: BorderRadius.circular(14),
+                                  border: Border.all(color: const Color(0xFFF0C55A), width: 1.5),
                                 ),
                                 child: Text(
                                   word,
                                   style: const TextStyle(
-                                    fontSize: 26,
-                                    fontWeight: FontWeight.bold,
-                                    color: Colors.white,
+                                    fontSize: 28,
+                                    fontWeight: FontWeight.w900,
+                                    color: AppTheme.charcoalNavy,
+                                    letterSpacing: 1,
                                   ),
                                 ),
                               )
                             else
                               const Text(
                                 'You do not know the secret word!\nBlend in and don\'t get caught.',
-                                style: TextStyle(color: Colors.white70, fontSize: 13),
+                                style: TextStyle(
+                                  color: AppTheme.mutedGrey,
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w600,
+                                  height: 1.4,
+                                ),
                                 textAlign: TextAlign.center,
                               ),
                           ],
                         )
-                      : const Column(
+                      : Column(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            Icon(Icons.touch_app_rounded, size: 64, color: AppTheme.primaryLight),
-                            SizedBox(height: 16),
-                            Text(
+                            Container(
+                              padding: const EdgeInsets.all(22),
+                              decoration: const BoxDecoration(
+                                color: AppTheme.lightYellow,
+                                shape: BoxShape.circle,
+                              ),
+                              child: const Icon(
+                                Icons.touch_app_outlined,
+                                size: 44,
+                                color: AppTheme.charcoalNavy,
+                              ),
+                            ),
+                            const SizedBox(height: 20),
+                            const Text(
                               'PRESS & HOLD TO REVEAL',
                               style: TextStyle(
-                                fontSize: 16,
-                                fontWeight: FontWeight.bold,
-                                color: Colors.white,
-                                letterSpacing: 1,
+                                fontSize: 18,
+                                fontWeight: FontWeight.w900,
+                                color: AppTheme.charcoalNavy,
+                                letterSpacing: 0.8,
+                              ),
+                            ),
+                            const SizedBox(height: 8),
+                            const Text(
+                              'Make sure nobody is looking at your screen',
+                              style: TextStyle(
+                                fontSize: 13,
+                                color: AppTheme.mutedGrey,
+                                fontWeight: FontWeight.w500,
                               ),
                             ),
                           ],
@@ -357,36 +441,47 @@ class _PassAndPlayGameScreenState extends State<PassAndPlayGameScreen>
               ),
             ),
           ),
-          const SizedBox(height: 24),
+          const SizedBox(height: 20),
 
-          // Hide and Pass Button
+          // Hide & Pass Phone Button (Screenshot 3)
           SizedBox(
             width: double.infinity,
-            height: 52,
-            child: ElevatedButton.icon(
+            height: 56,
+            child: ElevatedButton(
               onPressed: () {
                 setState(() => _isCardHeld = false);
                 widget.controller.confirmRoleSeen();
               },
-              icon: const Icon(Icons.arrow_forward_rounded),
-              label: const Text(
-                'Hide & Pass Phone',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-              ),
               style: ElevatedButton.styleFrom(
-                backgroundColor: AppTheme.primary,
-                foregroundColor: Colors.white,
+                backgroundColor: AppTheme.goldenYellow,
+                foregroundColor: AppTheme.charcoalNavy,
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+              ),
+              child: const Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(Icons.arrow_forward_rounded, color: AppTheme.charcoalNavy, size: 22),
+                  SizedBox(width: 8),
+                  Text(
+                    'Hide & Pass Phone',
+                    style: TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.w900,
+                      color: AppTheme.charcoalNavy,
+                    ),
+                  ),
+                ],
               ),
             ),
           ),
+          const SizedBox(height: 8),
         ],
       ),
     );
   }
 
   // =========================================================================
-  // 2. Clue Round (Public - Spoken Clues)
+  // 2. Clue Round (Spoken Clues)
   // =========================================================================
   Widget _buildClueRoundPhase(RoomStateModel state) {
     final currentTurnId = state.currentTurnPlayerId;
@@ -399,47 +494,53 @@ class _PassAndPlayGameScreenState extends State<PassAndPlayGameScreen>
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          // Banner
           Container(
             width: double.infinity,
-            padding: const EdgeInsets.all(20),
+            padding: const EdgeInsets.all(22),
             decoration: BoxDecoration(
-              color: AppTheme.surfaceElevated,
+              color: AppTheme.cardWhite,
               borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: AppTheme.primaryLight.withAlpha(80)),
+              border: Border.all(color: AppTheme.goldenBorder, width: 1.5),
             ),
             child: Column(
               children: [
-                const Icon(Icons.record_voice_over_rounded, size: 54, color: AppTheme.primaryLight),
-                const SizedBox(height: 14),
+                const Icon(Icons.record_voice_over_rounded, size: 52, color: AppTheme.charcoalNavy),
+                const SizedBox(height: 12),
                 Text(
                   currentSpeakerName,
-                  style: const TextStyle(fontSize: 26, fontWeight: FontWeight.bold, color: Colors.white),
-                  textAlign: TextAlign.center,
-                ),
-                const SizedBox(height: 8),
-                const Text(
-                  'Say your one-word clue out loud!',
-                  style: TextStyle(fontSize: 16, color: AppTheme.primaryLight, fontWeight: FontWeight.w600),
+                  style: const TextStyle(
+                    fontSize: 26,
+                    fontWeight: FontWeight.w900,
+                    color: AppTheme.charcoalNavy,
+                  ),
                   textAlign: TextAlign.center,
                 ),
                 const SizedBox(height: 6),
                 const Text(
-                  'Be subtle so the Impostor doesn\'t guess the secret word.',
-                  style: TextStyle(fontSize: 12, color: AppTheme.textSecondary),
+                  'Say your one-word clue out loud!',
+                  style: TextStyle(
+                    fontSize: 16,
+                    color: AppTheme.charcoalNavy,
+                    fontWeight: FontWeight.w800,
+                  ),
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 6),
+                const Text(
+                  'Be subtle so the Imposter doesn\'t guess the secret word.',
+                  style: TextStyle(fontSize: 13, color: AppTheme.mutedGrey),
                   textAlign: TextAlign.center,
                 ),
               ],
             ),
           ),
-          const SizedBox(height: 24),
+          const SizedBox(height: 20),
 
-          // Turn Order Progress Chips
           const Align(
             alignment: Alignment.centerLeft,
             child: Text(
               'Turn Order:',
-              style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: Colors.white70),
+              style: TextStyle(fontSize: 15, fontWeight: FontWeight.w900, color: AppTheme.charcoalNavy),
             ),
           ),
           const SizedBox(height: 10),
@@ -455,24 +556,24 @@ class _PassAndPlayGameScreenState extends State<PassAndPlayGameScreen>
                 return Container(
                   padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                   decoration: BoxDecoration(
-                    color: isCurrent ? AppTheme.primary.withAlpha(40) : AppTheme.surface,
+                    color: isCurrent ? AppTheme.lightYellow : AppTheme.cardWhite,
                     borderRadius: BorderRadius.circular(12),
                     border: Border.all(
-                      color: isCurrent ? AppTheme.primaryLight : AppTheme.border,
-                      width: isCurrent ? 1.5 : 1,
+                      color: isCurrent ? AppTheme.goldenYellow : AppTheme.softBorder,
+                      width: isCurrent ? 1.8 : 1,
                     ),
                   ),
                   child: Row(
                     children: [
                       CircleAvatar(
                         radius: 12,
-                        backgroundColor: isCurrent ? AppTheme.primaryLight : AppTheme.border,
+                        backgroundColor: isCurrent ? AppTheme.goldenYellow : AppTheme.softBorder,
                         child: Text(
                           '${index + 1}',
-                          style: TextStyle(
+                          style: const TextStyle(
                             fontSize: 11,
-                            fontWeight: FontWeight.bold,
-                            color: isCurrent ? Colors.black : Colors.white,
+                            fontWeight: FontWeight.w900,
+                            color: AppTheme.charcoalNavy,
                           ),
                         ),
                       ),
@@ -482,17 +583,26 @@ class _PassAndPlayGameScreenState extends State<PassAndPlayGameScreen>
                           name,
                           style: TextStyle(
                             fontSize: 15,
-                            fontWeight: isCurrent ? FontWeight.bold : FontWeight.w500,
-                            color: isCurrent ? Colors.white : AppTheme.textSecondary,
+                            fontWeight: isCurrent ? FontWeight.w900 : FontWeight.w600,
+                            color: AppTheme.charcoalNavy,
                           ),
                         ),
                       ),
                       if (isCurrent)
-                        const Chip(
-                          label: Text('Speaking Now', style: TextStyle(fontSize: 10, color: Colors.white)),
-                          backgroundColor: AppTheme.primary,
-                          padding: EdgeInsets.zero,
-                          visualDensity: VisualDensity.compact,
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                          decoration: BoxDecoration(
+                            color: AppTheme.goldenYellow,
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          child: const Text(
+                            'Speaking Now',
+                            style: TextStyle(
+                              fontSize: 11,
+                              fontWeight: FontWeight.w800,
+                              color: AppTheme.charcoalNavy,
+                            ),
+                          ),
                         ),
                     ],
                   ),
@@ -502,21 +612,30 @@ class _PassAndPlayGameScreenState extends State<PassAndPlayGameScreen>
           ),
           const SizedBox(height: 16),
 
-          // "I Said It" Button
           SizedBox(
             width: double.infinity,
             height: 54,
-            child: ElevatedButton.icon(
+            child: ElevatedButton(
               onPressed: widget.controller.endTurn,
-              icon: const Icon(Icons.check_circle_outline_rounded, size: 24),
-              label: Text(
-                '$currentSpeakerName: I Said It!',
-                style: const TextStyle(fontSize: 17, fontWeight: FontWeight.bold),
-              ),
               style: ElevatedButton.styleFrom(
-                backgroundColor: AppTheme.primary,
-                foregroundColor: Colors.white,
+                backgroundColor: AppTheme.goldenYellow,
+                foregroundColor: AppTheme.charcoalNavy,
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+              ),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  const Icon(Icons.check_circle_outline_rounded, size: 22, color: AppTheme.charcoalNavy),
+                  const SizedBox(width: 8),
+                  Text(
+                    '$currentSpeakerName: I Said It!',
+                    style: const TextStyle(
+                      fontSize: 17,
+                      fontWeight: FontWeight.w900,
+                      color: AppTheme.charcoalNavy,
+                    ),
+                  ),
+                ],
               ),
             ),
           ),
@@ -526,7 +645,7 @@ class _PassAndPlayGameScreenState extends State<PassAndPlayGameScreen>
   }
 
   // =========================================================================
-  // 3. Discussion Phase (Public)
+  // 3. Discussion Phase
   // =========================================================================
   Widget _buildDiscussionPhase(RoomStateModel state) {
     return Padding(
@@ -538,44 +657,51 @@ class _PassAndPlayGameScreenState extends State<PassAndPlayGameScreen>
             padding: const EdgeInsets.all(28),
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: AppTheme.primary.withAlpha(30),
-              border: Border.all(color: AppTheme.primaryLight, width: 2),
+              color: AppTheme.goldenYellow.withOpacity(0.25),
+              border: Border.all(color: AppTheme.goldenYellow, width: 2),
             ),
             child: Column(
               children: [
                 Text(
                   '$_remainingSeconds',
-                  style: const TextStyle(fontSize: 48, fontWeight: FontWeight.bold, color: Colors.white),
+                  style: const TextStyle(
+                    fontSize: 48,
+                    fontWeight: FontWeight.w900,
+                    color: AppTheme.charcoalNavy,
+                  ),
                 ),
-                const Text('seconds', style: TextStyle(color: AppTheme.textSecondary, fontSize: 13)),
+                const Text(
+                  'seconds',
+                  style: TextStyle(color: AppTheme.mutedGrey, fontSize: 13, fontWeight: FontWeight.w600),
+                ),
               ],
             ),
           ),
-          const SizedBox(height: 32),
+          const SizedBox(height: 28),
           const Text(
             'Discuss the Clues!',
-            style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: Colors.white),
+            style: TextStyle(fontSize: 26, fontWeight: FontWeight.w900, color: AppTheme.charcoalNavy),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 10),
           const Text(
             'Who seemed hesitant? Who knew too much?\nTalk out loud before casting your secret votes.',
-            style: TextStyle(color: AppTheme.textSecondary, fontSize: 14),
+            style: TextStyle(color: AppTheme.mutedGrey, fontSize: 14, height: 1.4),
             textAlign: TextAlign.center,
           ),
           const Spacer(),
           SizedBox(
             width: double.infinity,
-            height: 52,
+            height: 54,
             child: ElevatedButton.icon(
               onPressed: widget.controller.skipDiscussion,
-              icon: const Icon(Icons.how_to_vote_rounded),
+              icon: const Icon(Icons.how_to_vote_rounded, color: AppTheme.charcoalNavy),
               label: const Text(
                 'Skip to Voting',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                style: TextStyle(fontSize: 17, fontWeight: FontWeight.w900, color: AppTheme.charcoalNavy),
               ),
               style: ElevatedButton.styleFrom(
-                backgroundColor: AppTheme.primary,
-                foregroundColor: Colors.white,
+                backgroundColor: AppTheme.goldenYellow,
+                foregroundColor: AppTheme.charcoalNavy,
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
               ),
             ),
@@ -609,12 +735,12 @@ class _PassAndPlayGameScreenState extends State<PassAndPlayGameScreen>
         children: [
           Text(
             '$voterName\'s Vote',
-            style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: Colors.white),
+            style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w900, color: AppTheme.charcoalNavy),
           ),
           const SizedBox(height: 4),
           const Text(
-            'Select who you believe is the Impostor:',
-            style: TextStyle(color: AppTheme.textSecondary, fontSize: 14),
+            'Select who you believe is the Imposter:',
+            style: TextStyle(color: AppTheme.mutedGrey, fontSize: 14),
           ),
           const SizedBox(height: 16),
 
@@ -635,10 +761,10 @@ class _PassAndPlayGameScreenState extends State<PassAndPlayGameScreen>
                   child: Container(
                     padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
                     decoration: BoxDecoration(
-                      color: isSelected ? AppTheme.primary.withAlpha(40) : AppTheme.surfaceElevated,
+                      color: isSelected ? AppTheme.goldenYellow.withOpacity(0.3) : AppTheme.cardWhite,
                       borderRadius: BorderRadius.circular(14),
                       border: Border.all(
-                        color: isSelected ? AppTheme.primaryLight : AppTheme.border,
+                        color: isSelected ? AppTheme.goldenYellow : AppTheme.softBorder,
                         width: isSelected ? 2 : 1,
                       ),
                     ),
@@ -646,21 +772,24 @@ class _PassAndPlayGameScreenState extends State<PassAndPlayGameScreen>
                       children: [
                         Icon(
                           isSelected ? Icons.check_circle_rounded : Icons.radio_button_unchecked_rounded,
-                          color: isSelected ? AppTheme.primaryLight : AppTheme.textSecondary,
+                          color: isSelected ? AppTheme.charcoalNavy : AppTheme.mutedGrey,
                         ),
                         const SizedBox(width: 14),
                         Text(
                           target.name,
                           style: TextStyle(
                             fontSize: 16,
-                            fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
-                            color: Colors.white,
+                            fontWeight: isSelected ? FontWeight.w900 : FontWeight.w600,
+                            color: AppTheme.charcoalNavy,
                           ),
                         ),
                         if (isMe)
                           const Padding(
                             padding: EdgeInsets.only(left: 8),
-                            child: Text('(You)', style: TextStyle(color: AppTheme.textSecondary, fontSize: 12)),
+                            child: Text(
+                              '(You)',
+                              style: TextStyle(color: AppTheme.mutedGrey, fontSize: 13, fontWeight: FontWeight.w600),
+                            ),
                           ),
                       ],
                     ),
@@ -673,7 +802,7 @@ class _PassAndPlayGameScreenState extends State<PassAndPlayGameScreen>
 
           SizedBox(
             width: double.infinity,
-            height: 52,
+            height: 54,
             child: ElevatedButton.icon(
               onPressed: _selectedVoteTargetId != null
                   ? () {
@@ -682,14 +811,14 @@ class _PassAndPlayGameScreenState extends State<PassAndPlayGameScreen>
                       widget.controller.castVote(target);
                     }
                   : null,
-              icon: const Icon(Icons.arrow_forward_rounded),
+              icon: const Icon(Icons.arrow_forward_rounded, color: AppTheme.charcoalNavy),
               label: const Text(
                 'Cast Vote & Pass Phone',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                style: TextStyle(fontSize: 17, fontWeight: FontWeight.w900, color: AppTheme.charcoalNavy),
               ),
               style: ElevatedButton.styleFrom(
-                backgroundColor: AppTheme.primary,
-                foregroundColor: Colors.white,
+                backgroundColor: AppTheme.goldenYellow,
+                foregroundColor: AppTheme.charcoalNavy,
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
               ),
             ),
@@ -700,11 +829,11 @@ class _PassAndPlayGameScreenState extends State<PassAndPlayGameScreen>
   }
 
   // =========================================================================
-  // 5. Impostor Guess Phase (Private)
+  // 5. Imposter Guess Phase (Private)
   // =========================================================================
   Widget _buildImpostorGuessPhase(RoomStateModel state) {
     final caughtId = state.caughtImpostorId;
-    final impostorName = caughtId != null ? widget.controller.playerNameForId(caughtId) : 'Impostor';
+    final impostorName = caughtId != null ? widget.controller.playerNameForId(caughtId) : 'Imposter';
 
     if (!widget.controller.isPrivateContentRevealed) {
       return PassThePhoneWidget(
@@ -719,43 +848,42 @@ class _PassAndPlayGameScreenState extends State<PassAndPlayGameScreen>
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          const Icon(Icons.psychology_rounded, size: 64, color: AppTheme.accent),
+          const Icon(Icons.psychology_rounded, size: 64, color: AppTheme.goldenYellow),
           const SizedBox(height: 16),
           Text(
             '$impostorName, Steal the Win!',
-            style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: Colors.white),
+            style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w900, color: AppTheme.charcoalNavy),
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: 8),
           const Text(
             'Guess the secret word based on the clues you heard. A correct guess wins the game!',
-            style: TextStyle(color: AppTheme.textSecondary, fontSize: 14),
+            style: TextStyle(color: AppTheme.mutedGrey, fontSize: 14),
             textAlign: TextAlign.center,
           ),
-          const SizedBox(height: 32),
+          const SizedBox(height: 28),
           TextField(
             controller: _guessController,
             autofocus: true,
-            style: const TextStyle(color: Colors.white, fontSize: 18),
+            style: const TextStyle(color: AppTheme.charcoalNavy, fontSize: 18, fontWeight: FontWeight.w700),
             decoration: InputDecoration(
               hintText: 'Enter your guess...',
-              hintStyle: const TextStyle(color: AppTheme.textSecondary),
               filled: true,
-              fillColor: AppTheme.surfaceElevated,
+              fillColor: AppTheme.cardWhite,
               border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(16),
-                borderSide: const BorderSide(color: AppTheme.border),
+                borderRadius: BorderRadius.circular(14),
+                borderSide: const BorderSide(color: AppTheme.darkBorder, width: 1.5),
               ),
               focusedBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(16),
-                borderSide: const BorderSide(color: AppTheme.primaryLight, width: 2),
+                borderRadius: BorderRadius.circular(14),
+                borderSide: const BorderSide(color: AppTheme.darkBorder, width: 2),
               ),
             ),
           ),
           const Spacer(),
           SizedBox(
             width: double.infinity,
-            height: 52,
+            height: 54,
             child: ElevatedButton(
               onPressed: () {
                 final guess = _guessController.text.trim();
@@ -764,11 +892,11 @@ class _PassAndPlayGameScreenState extends State<PassAndPlayGameScreen>
                 }
               },
               style: ElevatedButton.styleFrom(
-                backgroundColor: AppTheme.primary,
-                foregroundColor: Colors.white,
+                backgroundColor: AppTheme.goldenYellow,
+                foregroundColor: AppTheme.charcoalNavy,
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
               ),
-              child: const Text('Submit Guess', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+              child: const Text('Submit Guess', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w900)),
             ),
           ),
         ],
@@ -777,17 +905,20 @@ class _PassAndPlayGameScreenState extends State<PassAndPlayGameScreen>
   }
 
   // =========================================================================
-  // 6. Result Phase (Public)
+  // 6. Result Phase
   // =========================================================================
   String _formatOutcomeMessage(RoundResultModel? result) {
     if (result == null) return '';
+    if (result.isTrollRound) {
+      return '😈 TROLL MODE ACTIVATED!\nEveryone was an Imposter — complete chaos, confusion, and fun!';
+    }
     final outcome = result.outcome;
     if (outcome == 'CREW_WIN') {
-      return 'The Impostor was caught and failed to guess the secret word!';
+      return 'The Imposter was caught and failed to guess the secret word!';
     } else if (outcome == 'IMPOSTOR_STEAL_WIN') {
-      return 'The Impostor guessed the secret word and stole the victory!';
+      return 'The Imposter guessed the secret word and stole the victory!';
     } else if (outcome == 'IMPOSTOR_WIN_TIE') {
-      return 'The vote was tied! The Impostor escaped undetected.';
+      return 'The vote was tied! The Imposter escaped undetected.';
     } else if (outcome == 'IMPOSTOR_WIN_INNOCENT_VOTED') {
       return 'An innocent crewmate was voted out!';
     }
@@ -796,6 +927,7 @@ class _PassAndPlayGameScreenState extends State<PassAndPlayGameScreen>
 
   Widget _buildResultPhase(RoomStateModel state) {
     final result = state.roundResult;
+    final isTroll = result?.isTrollRound ?? false;
     final outcome = result?.outcome;
     final isCrewWin = outcome == 'CREW_WIN';
 
@@ -803,38 +935,48 @@ class _PassAndPlayGameScreenState extends State<PassAndPlayGameScreen>
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
       child: Column(
         children: [
-          // Outcome Banner
           Container(
             width: double.infinity,
-            padding: const EdgeInsets.all(18),
+            padding: const EdgeInsets.all(20),
             decoration: BoxDecoration(
-              color: isCrewWin ? AppTheme.crewColor.withAlpha(40) : AppTheme.impostorColor.withAlpha(40),
+              color: isTroll
+                  ? const Color(0xFFFDF0ED)
+                  : (isCrewWin ? AppTheme.crewBackground : AppTheme.impostorBackground),
               borderRadius: BorderRadius.circular(20),
               border: Border.all(
-                color: isCrewWin ? AppTheme.crewColor : AppTheme.impostorColor,
+                color: isTroll
+                    ? const Color(0xFFE54D2E)
+                    : (isCrewWin ? AppTheme.crewColor : AppTheme.impostorColor),
                 width: 2,
               ),
             ),
             child: Column(
               children: [
-                Icon(
-                  isCrewWin ? Icons.emoji_events_rounded : Icons.sentiment_very_dissatisfied_rounded,
-                  size: 48,
-                  color: isCrewWin ? Colors.amber : AppTheme.impostorColor,
-                ),
+                if (isTroll)
+                  const Text('😈', style: TextStyle(fontSize: 46))
+                else
+                  Icon(
+                    isCrewWin ? Icons.emoji_events_rounded : Icons.sentiment_very_dissatisfied_rounded,
+                    size: 48,
+                    color: isCrewWin ? AppTheme.goldenYellow : AppTheme.impostorColor,
+                  ),
                 const SizedBox(height: 8),
                 Text(
-                  isCrewWin ? 'CREWMATES WIN!' : 'IMPOSTOR WINS!',
+                  isTroll
+                      ? '😈 TROLL ROUND!'
+                      : (isCrewWin ? 'CREWMATES WIN!' : 'IMPOSTER WINS!'),
                   style: TextStyle(
                     fontSize: 22,
-                    fontWeight: FontWeight.bold,
-                    color: isCrewWin ? AppTheme.crewColor : AppTheme.impostorColor,
+                    fontWeight: FontWeight.w900,
+                    color: isTroll
+                        ? const Color(0xFFE54D2E)
+                        : (isCrewWin ? AppTheme.crewColor : AppTheme.impostorColor),
                   ),
                 ),
                 const SizedBox(height: 6),
                 Text(
                   _formatOutcomeMessage(result),
-                  style: const TextStyle(color: Colors.white70, fontSize: 13),
+                  style: const TextStyle(color: AppTheme.charcoalNavy, fontSize: 14, fontWeight: FontWeight.w500),
                   textAlign: TextAlign.center,
                 ),
               ],
@@ -842,37 +984,36 @@ class _PassAndPlayGameScreenState extends State<PassAndPlayGameScreen>
           ),
           const SizedBox(height: 16),
 
-          // Word & Impostor Details
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
             decoration: BoxDecoration(
-              color: AppTheme.surfaceElevated,
+              color: AppTheme.cardWhite,
               borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: AppTheme.border),
+              border: Border.all(color: AppTheme.goldenBorder, width: 1.5),
             ),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceAround,
               children: [
                 Column(
                   children: [
-                    const Text('Secret Word', style: TextStyle(color: AppTheme.textSecondary, fontSize: 12)),
+                    const Text('Secret Word', style: TextStyle(color: AppTheme.mutedGrey, fontSize: 12, fontWeight: FontWeight.w600)),
                     const SizedBox(height: 4),
                     Text(
                       state.myWord ?? result?.secretWord ?? 'N/A',
-                      style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.white),
+                      style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900, color: AppTheme.charcoalNavy),
                     ),
                   ],
                 ),
-                Container(width: 1, height: 32, color: AppTheme.border),
+                Container(width: 1, height: 32, color: AppTheme.softBorder),
                 Column(
                   children: [
-                    const Text('Impostor(s)', style: TextStyle(color: AppTheme.textSecondary, fontSize: 12)),
+                    const Text('Imposter(s)', style: TextStyle(color: AppTheme.mutedGrey, fontSize: 12, fontWeight: FontWeight.w600)),
                     const SizedBox(height: 4),
                     Text(
                       (state.impostorIds ?? [])
                           .map((id) => widget.controller.playerNameForId(id))
                           .join(', '),
-                      style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: AppTheme.impostorColor),
+                      style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w900, color: AppTheme.impostorColor),
                     ),
                   ],
                 ),
@@ -881,17 +1022,15 @@ class _PassAndPlayGameScreenState extends State<PassAndPlayGameScreen>
           ),
           const SizedBox(height: 16),
 
-          // Scoreboard Header
           const Align(
             alignment: Alignment.centerLeft,
             child: Text(
               'Scores:',
-              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.white),
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900, color: AppTheme.charcoalNavy),
             ),
           ),
           const SizedBox(height: 8),
 
-          // Scoreboard List
           Expanded(
             child: ListView.separated(
               itemCount: state.players.length,
@@ -899,16 +1038,17 @@ class _PassAndPlayGameScreenState extends State<PassAndPlayGameScreen>
               itemBuilder: (ctx, index) {
                 final p = state.players[index];
                 return Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                   decoration: BoxDecoration(
-                    color: AppTheme.surfaceElevated,
+                    color: AppTheme.cardWhite,
                     borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: AppTheme.softBorder),
                   ),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text(p.name, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600)),
-                      Text('${p.score} pts', style: const TextStyle(color: AppTheme.primaryLight, fontWeight: FontWeight.bold)),
+                      Text(p.name, style: const TextStyle(color: AppTheme.charcoalNavy, fontWeight: FontWeight.w700)),
+                      Text('${p.score} pts', style: const TextStyle(color: AppTheme.charcoalNavy, fontWeight: FontWeight.w900)),
                     ],
                   ),
                 );
@@ -917,7 +1057,6 @@ class _PassAndPlayGameScreenState extends State<PassAndPlayGameScreen>
           ),
           const SizedBox(height: 12),
 
-          // Action Buttons
           Row(
             children: [
               Expanded(
@@ -926,26 +1065,34 @@ class _PassAndPlayGameScreenState extends State<PassAndPlayGameScreen>
                     await widget.controller.disposeSession();
                     if (mounted) Navigator.of(context).pop();
                   },
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: Colors.white,
-                    side: const BorderSide(color: AppTheme.border),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-                    padding: const EdgeInsets.symmetric(vertical: 14),
-                  ),
                   child: const Text('Back to Home'),
                 ),
               ),
               const SizedBox(width: 12),
               Expanded(
                 child: ElevatedButton(
-                  onPressed: widget.controller.playAgain,
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppTheme.primary,
-                    foregroundColor: Colors.white,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-                    padding: const EdgeInsets.symmetric(vertical: 14),
-                  ),
-                  child: const Text('Play Again', style: TextStyle(fontWeight: FontWeight.bold)),
+                  onPressed: _isRestarting
+                      ? null
+                      : () async {
+                          setState(() => _isRestarting = true);
+                          try {
+                            await widget.controller.playAgain();
+                          } finally {
+                            if (mounted) {
+                              setState(() => _isRestarting = false);
+                            }
+                          }
+                        },
+                  child: _isRestarting
+                      ? const SizedBox(
+                          width: 20,
+                          height: 20,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            valueColor: AlwaysStoppedAnimation<Color>(AppTheme.charcoalNavy),
+                          ),
+                        )
+                      : const Text('Play Again'),
                 ),
               ),
             ],

@@ -68,6 +68,7 @@ class GameEngine:
         self.impostor_ids: List[str] = []
         self.caught_impostor_id: Optional[str] = None
         self.uncaught_impostors: Set[str] = set()
+        self.is_troll_round: bool = False
 
         self.current_round_index: int = 1
         self._turns_taken_this_round: int = 0
@@ -265,18 +266,34 @@ class GameEngine:
         self.category, self.secret_word = self.word_repo.pick_word(
             category=self.settings.category,
             rng=self.rng,
+            allow_fallback=True,
         )
+
+        # Check troll mode: "At some rounds, everyone becomes imposter — it's chaos, confusion, and fun."
+        self.is_troll_round = False
+        if self.settings.troll_mode:
+            # When troll mode is enabled by the player, activate troll round!
+            self.is_troll_round = True
 
         # Assign roles
         all_ids = list(self.players.keys())
         self.rng.shuffle(all_ids)
-        impostor_count = self.settings.impostor_count
-        self.impostor_ids = all_ids[:impostor_count]
-        self.uncaught_impostors = set(self.impostor_ids)
 
-        for p_id, player in self.players.items():
-            player.role = Role.IMPOSTOR if p_id in self.impostor_ids else Role.CREW
-            player.has_confirmed_role = False
+        if self.is_troll_round:
+            # Everyone is an impostor in a troll round!
+            self.impostor_ids = list(all_ids)
+            self.uncaught_impostors = set(self.impostor_ids)
+            for p_id, player in self.players.items():
+                player.role = Role.IMPOSTOR
+                player.has_confirmed_role = False
+        else:
+            impostor_count = self.settings.impostor_count
+            self.impostor_ids = all_ids[:impostor_count]
+            self.uncaught_impostors = set(self.impostor_ids)
+
+            for p_id, player in self.players.items():
+                player.role = Role.IMPOSTOR if p_id in self.impostor_ids else Role.CREW
+                player.has_confirmed_role = False
 
         # Build turn order circular linked list
         self._turn_order.clear()
@@ -506,6 +523,16 @@ class GameEngine:
         self.uncaught_impostors.discard(top_target)
         self.caught_impostor_id = top_target
 
+        if self.is_troll_round:
+            # In a troll round, everyone was an impostor!
+            # Conclude round immediately with troll victory/tie
+            self._resolve_round(
+                ejected_id=top_target,
+                outcome=Outcome.IMPOSTOR_WIN_TIE,
+                was_impostor=True,
+            )
+            return
+
         if self.uncaught_impostors:
             # 2-impostor game: one impostor caught, one remaining!
             # Crew gets a second brief discussion & vote
@@ -612,17 +639,19 @@ class GameEngine:
             scores={p_id: p.score for p_id, p in self.players.items()},
             impostor_guess=impostor_guess,
             guess_correct=guess_correct,
+            is_troll_round=self.is_troll_round,
         )
         return self.last_round_result
 
     def play_again(self, requester_id: str) -> None:
         """Return room to LOBBY while retaining player scores."""
-        if self.phase != Phase.ROUND_END:
+        if self.phase not in (Phase.ROUND_END, Phase.RESULT, Phase.GAME_OVER):
             raise ProtocolError("WRONG_PHASE", "Can only play again from ROUND_END.")
         if requester_id != self.host_id:
             raise ProtocolError("NOT_HOST", "Only the host can start a new game.")
 
         self.phase = Phase.LOBBY
+        self.is_troll_round = False
         self.secret_word = ""
         self.category = ""
         self.impostor_ids.clear()

@@ -68,25 +68,27 @@ class _CountdownTimerWidgetState extends State<CountdownTimerWidget> {
     if (widget.deadlineEpochMs == null) return const SizedBox.shrink();
 
     final isUrgent = _remainingSeconds <= 10;
-    final color = isUrgent ? AppTheme.impostorColor : AppTheme.accent;
+    final textColor = isUrgent ? AppTheme.impostorColor : AppTheme.charcoalNavy;
+    final bgColor = isUrgent ? AppTheme.impostorBackground : AppTheme.lightYellow;
+    final borderColor = isUrgent ? AppTheme.impostorColor : AppTheme.goldenBorder;
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       decoration: BoxDecoration(
-        color: color.withAlpha(35),
+        color: bgColor,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: color.withAlpha(120), width: 1.5),
+        border: Border.all(color: borderColor, width: 1.5),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(Icons.timer_outlined, size: 18, color: color),
+          Icon(Icons.timer_outlined, size: 18, color: textColor),
           const SizedBox(width: 6),
           Text(
             '${widget.label}: ${_remainingSeconds}s',
             style: TextStyle(
-              color: color,
-              fontWeight: FontWeight.bold,
+              color: textColor,
+              fontWeight: FontWeight.w800,
               fontSize: 14,
             ),
           ),

@@ -35,7 +35,14 @@ class _ResultScreenState extends ConsumerState<ResultScreen> {
     final client = ref.read(gameClientProvider);
 
     if (roomState == null) {
-      return const Scaffold(body: Center(child: CircularProgressIndicator()));
+      return const Scaffold(
+        backgroundColor: AppTheme.creamBackground,
+        body: Center(
+          child: CircularProgressIndicator(
+            valueColor: AlwaysStoppedAnimation<Color>(AppTheme.charcoalNavy),
+          ),
+        ),
+      );
     }
 
     final phase = roomState.phase;
@@ -45,11 +52,24 @@ class _ResultScreenState extends ConsumerState<ResultScreen> {
       final isCaughtImpostor = roomState.caughtImpostorId == roomState.myId;
 
       return Scaffold(
+        backgroundColor: AppTheme.creamBackground,
         appBar: AppBar(
-          title: const Text('Impostor Last Chance'),
+          title: const Text(
+            'Imposter Last Chance',
+            style: TextStyle(
+              fontSize: 22,
+              fontWeight: FontWeight.w900,
+              color: AppTheme.charcoalNavy,
+              letterSpacing: -0.3,
+            ),
+          ),
           backgroundColor: Colors.transparent,
           elevation: 0,
           automaticallyImplyLeading: false,
+          bottom: const PreferredSize(
+            preferredSize: Size.fromHeight(1),
+            child: Divider(color: AppTheme.charcoalNavy, thickness: 1, height: 1),
+          ),
         ),
         body: SafeArea(
           child: Padding(
@@ -98,7 +118,8 @@ class _ResultScreenState extends ConsumerState<ResultScreen> {
                           textAlign: TextAlign.center,
                           style: TextStyle(
                             fontSize: 14,
-                            color: AppTheme.textSecondary,
+                            color: AppTheme.charcoalNavy,
+                            fontWeight: FontWeight.w500,
                             height: 1.3,
                           ),
                         ),
@@ -109,7 +130,8 @@ class _ResultScreenState extends ConsumerState<ResultScreen> {
                           textAlign: TextAlign.center,
                           style: const TextStyle(
                             fontSize: 20,
-                            fontWeight: FontWeight.bold,
+                            fontWeight: FontWeight.w900,
+                            color: AppTheme.charcoalNavy,
                           ),
                           decoration: const InputDecoration(
                             hintText: 'Enter secret word',
@@ -120,9 +142,10 @@ class _ResultScreenState extends ConsumerState<ResultScreen> {
                         ElevatedButton(
                           style: ElevatedButton.styleFrom(
                             backgroundColor: AppTheme.impostorColor,
+                            foregroundColor: Colors.white,
                           ),
                           onPressed: _handleSubmitGuess,
-                          child: const Text('Steal Victory!'),
+                          child: const Text('Steal Victory!', style: TextStyle(fontWeight: FontWeight.w900)),
                         ),
                       ],
                     ),
@@ -131,29 +154,32 @@ class _ResultScreenState extends ConsumerState<ResultScreen> {
                   Container(
                     padding: const EdgeInsets.all(32),
                     decoration: BoxDecoration(
-                      color: AppTheme.surface,
+                      color: AppTheme.cardWhite,
                       borderRadius: BorderRadius.circular(24),
-                      border: Border.all(color: AppTheme.border),
+                      border: Border.all(color: AppTheme.goldenBorder, width: 1.5),
                     ),
                     child: const Column(
                       children: [
-                        CircularProgressIndicator(color: AppTheme.accent),
+                        CircularProgressIndicator(
+                          valueColor: AlwaysStoppedAnimation<Color>(AppTheme.charcoalNavy),
+                        ),
                         SizedBox(height: 24),
                         Text(
-                          'Impostor Was Caught!',
+                          'Imposter Was Caught!',
                           style: TextStyle(
                             fontSize: 22,
-                            fontWeight: FontWeight.bold,
-                            color: Colors.white,
+                            fontWeight: FontWeight.w900,
+                            color: AppTheme.charcoalNavy,
                           ),
                         ),
                         SizedBox(height: 8),
                         Text(
-                          'The impostor is now attempting to guess the secret word...',
+                          'The imposter is now attempting to guess the secret word...',
                           textAlign: TextAlign.center,
                           style: TextStyle(
                             fontSize: 14,
-                            color: AppTheme.textSecondary,
+                            color: AppTheme.mutedGrey,
+                            fontWeight: FontWeight.w500,
                             height: 1.3,
                           ),
                         ),
@@ -176,21 +202,37 @@ class _ResultScreenState extends ConsumerState<ResultScreen> {
 
     final outcomeColor = isCrewWin
         ? AppTheme.crewColor
-        : (isSteal ? AppTheme.accent : AppTheme.impostorColor);
+        : (isSteal ? AppTheme.charcoalNavy : AppTheme.impostorColor);
+    final outcomeBg = isCrewWin
+        ? AppTheme.crewBackground
+        : (isSteal ? AppTheme.lightYellow : AppTheme.impostorBackground);
     final outcomeTitle = isCrewWin
         ? 'CREW VICTORY! 👨‍🚀'
-        : (isSteal ? 'IMPOSTOR STOLE THE WIN! 🕵️' : 'IMPOSTOR VICTORY! 🕵️');
+        : (isSteal ? 'IMPOSTER STOLE THE WIN! 🕵️' : 'IMPOSTER VICTORY! 🕵️');
 
     return Scaffold(
+      backgroundColor: AppTheme.creamBackground,
       appBar: AppBar(
-        title: const Text('Round Results'),
+        title: const Text(
+          'Round Results',
+          style: TextStyle(
+            fontSize: 22,
+            fontWeight: FontWeight.w900,
+            color: AppTheme.charcoalNavy,
+            letterSpacing: -0.3,
+          ),
+        ),
         backgroundColor: Colors.transparent,
         elevation: 0,
         automaticallyImplyLeading: false,
+        bottom: const PreferredSize(
+          preferredSize: Size.fromHeight(1),
+          child: Divider(color: AppTheme.charcoalNavy, thickness: 1, height: 1),
+        ),
       ),
       body: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -198,7 +240,7 @@ class _ResultScreenState extends ConsumerState<ResultScreen> {
               Container(
                 padding: const EdgeInsets.all(20),
                 decoration: BoxDecoration(
-                  color: outcomeColor.withAlpha(35),
+                  color: outcomeBg,
                   borderRadius: BorderRadius.circular(20),
                   border: Border.all(color: outcomeColor, width: 2),
                 ),
@@ -221,16 +263,17 @@ class _ResultScreenState extends ConsumerState<ResultScreen> {
                           const Text(
                             'Secret Word: ',
                             style: TextStyle(
-                              color: AppTheme.textSecondary,
+                              color: AppTheme.mutedGrey,
                               fontSize: 14,
+                              fontWeight: FontWeight.w600,
                             ),
                           ),
                           Text(
                             result.secretWord,
                             style: const TextStyle(
-                              fontWeight: FontWeight.bold,
+                              fontWeight: FontWeight.w900,
                               fontSize: 18,
-                              color: Colors.white,
+                              color: AppTheme.charcoalNavy,
                             ),
                           ),
                         ],
@@ -242,15 +285,17 @@ class _ResultScreenState extends ConsumerState<ResultScreen> {
                           const Text(
                             'Category: ',
                             style: TextStyle(
-                              color: AppTheme.textSecondary,
+                              color: AppTheme.mutedGrey,
                               fontSize: 13,
+                              fontWeight: FontWeight.w600,
                             ),
                           ),
                           Text(
                             result.category,
                             style: const TextStyle(
                               fontSize: 14,
-                              color: AppTheme.primaryLight,
+                              color: AppTheme.charcoalNavy,
+                              fontWeight: FontWeight.w800,
                             ),
                           ),
                         ],
@@ -266,9 +311,9 @@ class _ResultScreenState extends ConsumerState<ResultScreen> {
                 'SCOREBOARD',
                 style: TextStyle(
                   fontSize: 12,
-                  fontWeight: FontWeight.bold,
+                  fontWeight: FontWeight.w900,
                   letterSpacing: 1.2,
-                  color: AppTheme.textSecondary,
+                  color: AppTheme.charcoalNavy,
                 ),
               ),
               const SizedBox(height: 8),
@@ -291,12 +336,13 @@ class _ResultScreenState extends ConsumerState<ResultScreen> {
                         vertical: 12,
                       ),
                       decoration: BoxDecoration(
-                        color: AppTheme.surface,
+                        color: AppTheme.cardWhite,
                         borderRadius: BorderRadius.circular(14),
                         border: Border.all(
                           color: isImpostor
-                              ? AppTheme.impostorColor.withAlpha(80)
-                              : AppTheme.border,
+                              ? AppTheme.impostorColor
+                              : AppTheme.softBorder,
+                          width: isImpostor ? 1.5 : 1,
                         ),
                       ),
                       child: Row(
@@ -304,8 +350,8 @@ class _ResultScreenState extends ConsumerState<ResultScreen> {
                           CircleAvatar(
                             radius: 16,
                             backgroundColor: isImpostor
-                                ? AppTheme.impostorColor.withAlpha(40)
-                                : AppTheme.crewColor.withAlpha(40),
+                                ? AppTheme.impostorBackground
+                                : AppTheme.goldenYellow,
                             child: Icon(
                               isImpostor
                                   ? Icons.visibility_off_rounded
@@ -313,7 +359,7 @@ class _ResultScreenState extends ConsumerState<ResultScreen> {
                               size: 16,
                               color: isImpostor
                                   ? AppTheme.impostorColor
-                                  : AppTheme.crewColor,
+                                  : AppTheme.charcoalNavy,
                             ),
                           ),
                           const SizedBox(width: 12),
@@ -327,17 +373,18 @@ class _ResultScreenState extends ConsumerState<ResultScreen> {
                                       p.name,
                                       style: const TextStyle(
                                         fontSize: 16,
-                                        fontWeight: FontWeight.bold,
+                                        fontWeight: FontWeight.w800,
+                                        color: AppTheme.charcoalNavy,
                                       ),
                                     ),
                                     if (isImpostor) ...[
                                       const SizedBox(width: 6),
                                       const Text(
-                                        '[IMPOSTOR]',
+                                        '[IMPOSTER]',
                                         style: TextStyle(
                                           fontSize: 11,
                                           color: AppTheme.impostorColor,
-                                          fontWeight: FontWeight.bold,
+                                          fontWeight: FontWeight.w900,
                                         ),
                                       ),
                                     ],
@@ -347,8 +394,9 @@ class _ResultScreenState extends ConsumerState<ResultScreen> {
                                   Text(
                                     'Voted for: ${roomState.players.firstWhere((pl) => pl.id == result?.votes[p.id], orElse: () => p).name}',
                                     style: const TextStyle(
-                                      fontSize: 11,
-                                      color: AppTheme.textSecondary,
+                                      fontSize: 12,
+                                      color: AppTheme.mutedGrey,
+                                      fontWeight: FontWeight.w500,
                                     ),
                                   ),
                                 ],
@@ -362,7 +410,8 @@ class _ResultScreenState extends ConsumerState<ResultScreen> {
                                 '$totalScore pts',
                                 style: const TextStyle(
                                   fontSize: 16,
-                                  fontWeight: FontWeight.bold,
+                                  fontWeight: FontWeight.w900,
+                                  color: AppTheme.charcoalNavy,
                                 ),
                               ),
                               if (delta > 0)
@@ -371,7 +420,7 @@ class _ResultScreenState extends ConsumerState<ResultScreen> {
                                   style: const TextStyle(
                                     fontSize: 12,
                                     color: AppTheme.crewColor,
-                                    fontWeight: FontWeight.bold,
+                                    fontWeight: FontWeight.w900,
                                   ),
                                 ),
                             ],

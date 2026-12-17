@@ -8,6 +8,7 @@ import 'screens/home_screen.dart';
 import 'screens/lobby_screen.dart';
 import 'screens/result_screen.dart';
 import 'screens/role_reveal_screen.dart';
+import 'screens/splash_screen.dart';
 import 'screens/voting_screen.dart';
 import 'services/host_service.dart';
 import 'state/game_providers.dart';
@@ -19,16 +20,32 @@ void main() {
   runApp(const ProviderScope(child: ImpostorApp()));
 }
 
-class ImpostorApp extends StatelessWidget {
+class ImpostorApp extends StatefulWidget {
   const ImpostorApp({super.key});
+
+  @override
+  State<ImpostorApp> createState() => _ImpostorAppState();
+}
+
+class _ImpostorAppState extends State<ImpostorApp> {
+  bool _showSplash = true;
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
       title: 'Impostor',
-      theme: AppTheme.darkTheme,
+      theme: AppTheme.lightTheme,
+      darkTheme: AppTheme.lightTheme,
       debugShowCheckedModeBanner: false,
-      home: const GameRoot(),
+      home: _showSplash
+          ? SplashScreen(
+              onFinish: () {
+                if (mounted) {
+                  setState(() => _showSplash = false);
+                }
+              },
+            )
+          : const GameRoot(),
     );
   }
 }

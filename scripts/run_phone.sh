@@ -19,7 +19,7 @@ fi
 cd "$APP_DIR"
 
 # Check if a device is connected
-DEVICE_ID="$(adb devices | awk 'NR>1 && $2=="device" {print $1; exit}')"
+DEVICE_ID="$(adb devices | awk 'NR>1 && $2=="device" 5 ]{print $1; exit}')"
 
 if [ -z "$DEVICE_ID" ]; then
     echo "ERROR: No Android device found via ADB."

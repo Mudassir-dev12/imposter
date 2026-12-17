@@ -1,94 +1,146 @@
 import 'package:flutter/material.dart';
 
-/// Dark, vibrant theme for the Impostor game.
+/// Warm cream & golden retro editorial theme matching the design system.
 class AppTheme {
-  static const Color background = Color(0xFF0F111A);
-  static const Color surface = Color(0xFF1A1D2B);
-  static const Color surfaceElevated = Color(0xFF24293D);
-  static const Color primary = Color(0xFF6C5CE7);
-  static const Color primaryLight = Color(0xFFA29BFE);
+  // Brand colors
+  static const Color creamBackground = Color(0xFFFCF7EB);
+  static const Color cardWhite = Color(0xFFFFFFFF);
+  static const Color goldenYellow = Color(0xFFF9D371);
+  static const Color goldenBorder = Color(0xFFEED8A1);
+  static const Color lightYellow = Color(0xFFFFF9E6);
+  static const Color charcoalNavy = Color(0xFF181F26);
+  static const Color mutedGrey = Color(0xFF6B7280);
+  static const Color softBorder = Color(0xFFE5DAC4);
+  static const Color darkBorder = Color(0xFF181F26);
 
   // Faction Colors
-  static const Color crewColor = Color(0xFF00B894);
-  static const Color crewBackground = Color(0xFF003B2F);
-  static const Color impostorColor = Color(0xFFFF4757);
-  static const Color impostorBackground = Color(0xFF4A0F15);
+  static const Color crewColor = Color(0xFF0D9488);
+  static const Color crewBackground = Color(0xFFE6F4F1);
+  static const Color impostorColor = Color(0xFFE11D48);
+  static const Color impostorBackground = Color(0xFFFDE8EB);
 
-  static const Color accent = Color(0xFFFFA502);
-  static const Color textPrimary = Color(0xFFF1F2F6);
-  static const Color textSecondary = Color(0xFFA4B0BE);
-  static const Color border = Color(0xFF2F3542);
+  // Aliases for compatibility
+  static const Color background = creamBackground;
+  static const Color surface = cardWhite;
+  static const Color surfaceElevated = cardWhite;
+  static const Color primary = goldenYellow;
+  static const Color primaryLight = goldenYellow;
+  static const Color accent = goldenYellow;
+  static const Color textPrimary = charcoalNavy;
+  static const Color textSecondary = mutedGrey;
+  static const Color border = softBorder;
 
-  static ThemeData get darkTheme {
+  static ThemeData get lightTheme {
     return ThemeData(
-      brightness: Brightness.dark,
-      scaffoldBackgroundColor: background,
-      primaryColor: primary,
-      colorScheme: const ColorScheme.dark(
-        primary: primary,
-        secondary: accent,
-        surface: surface,
+      useMaterial3: true,
+      brightness: Brightness.light,
+      scaffoldBackgroundColor: creamBackground,
+      primaryColor: goldenYellow,
+      colorScheme: const ColorScheme.light(
+        primary: goldenYellow,
+        secondary: charcoalNavy,
+        surface: cardWhite,
         error: impostorColor,
-        onPrimary: Colors.white,
-        onSurface: textPrimary,
+        onPrimary: charcoalNavy,
+        onSecondary: cardWhite,
+        onSurface: charcoalNavy,
+      ),
+      appBarTheme: const AppBarTheme(
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        scrolledUnderElevation: 0,
+        foregroundColor: charcoalNavy,
+        iconTheme: IconThemeData(color: charcoalNavy),
+        titleTextStyle: TextStyle(
+          color: charcoalNavy,
+          fontSize: 22,
+          fontWeight: FontWeight.w900,
+          letterSpacing: -0.2,
+        ),
       ),
       cardTheme: CardThemeData(
-        color: surface,
-        elevation: 4,
+        color: cardWhite,
+        elevation: 0,
+        margin: EdgeInsets.zero,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(16),
-          side: const BorderSide(color: border, width: 1),
+          side: const BorderSide(color: goldenBorder, width: 1.5),
         ),
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
-          backgroundColor: primary,
-          foregroundColor: Colors.white,
+          backgroundColor: goldenYellow,
+          foregroundColor: charcoalNavy,
           minimumSize: const Size.fromHeight(54),
+          elevation: 0,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: BorderRadius.circular(16),
           ),
           textStyle: const TextStyle(
-            fontSize: 18,
-            fontWeight: FontWeight.bold,
-            letterSpacing: 0.5,
+            fontSize: 17,
+            fontWeight: FontWeight.w900,
+            letterSpacing: 0.2,
           ),
-          elevation: 2,
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
-          foregroundColor: textPrimary,
+          backgroundColor: cardWhite,
+          foregroundColor: charcoalNavy,
           minimumSize: const Size.fromHeight(54),
-          side: const BorderSide(color: border, width: 1.5),
+          elevation: 0,
+          side: const BorderSide(color: darkBorder, width: 1.5),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: BorderRadius.circular(16),
           ),
-          textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+          textStyle: const TextStyle(
+            fontSize: 16,
+            fontWeight: FontWeight.w800,
+          ),
+        ),
+      ),
+      textButtonTheme: TextButtonThemeData(
+        style: TextButton.styleFrom(
+          foregroundColor: charcoalNavy,
+          textStyle: const TextStyle(
+            fontSize: 15,
+            fontWeight: FontWeight.w800,
+          ),
         ),
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: surfaceElevated,
+        fillColor: cardWhite,
         contentPadding: const EdgeInsets.symmetric(
-          horizontal: 20,
-          vertical: 18,
+          horizontal: 18,
+          vertical: 16,
         ),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(14),
-          borderSide: const BorderSide(color: border),
+          borderSide: const BorderSide(color: darkBorder, width: 1.5),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(14),
-          borderSide: const BorderSide(color: border),
+          borderSide: const BorderSide(color: darkBorder, width: 1.5),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(14),
-          borderSide: const BorderSide(color: primary, width: 2),
+          borderSide: const BorderSide(color: darkBorder, width: 2),
         ),
-        labelStyle: const TextStyle(color: textSecondary),
-        hintStyle: const TextStyle(color: textSecondary),
+        hintStyle: const TextStyle(
+          color: mutedGrey,
+          fontSize: 15,
+          fontWeight: FontWeight.normal,
+        ),
+      ),
+      dividerTheme: const DividerThemeData(
+        color: darkBorder,
+        thickness: 1,
+        space: 1,
       ),
     );
   }
+
+  // Alias for backward compatibility
+  static ThemeData get darkTheme => lightTheme;
 }
